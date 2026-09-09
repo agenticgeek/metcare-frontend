@@ -17,8 +17,8 @@ import '@/academy-platform/academy.css';
 /** A regular API module, or one of the static "free preview" videos appended to Full Body. */
 type GridModule = ModuleSummary & { manifestUrl?: string };
 
-/** Sorts after every real API module regardless of its order_index. */
-const FREE_FULL_BODY_ORDER_BASE = 100000;
+/** Sorts before every real API module regardless of its order_index. */
+const FREE_FULL_BODY_ORDER_BASE = -1000;
 
 function minutesLabelToSeconds(label: string): number {
   const n = parseInt(label, 10);
@@ -242,6 +242,13 @@ export default function DashboardPage() {
   }, [modulesTotalPages]);
 
   useEffect(() => {
+    if (moduleType === 'nurse-360') {
+      // Nurse 360 videos are temporarily hidden; show the empty state instead of fetching modules.
+      setModules([]);
+      setLoadError(null);
+      return;
+    }
+
     let cancelled = false;
     const copy = getAcademyCopy(lang);
     void (async () => {
