@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { getModulePlaybackToken, isAuthError, listModules, logout } from '@/lib/api';
+import { getModulePlaybackToken, isAuthError, logout } from '@/lib/api';
 import type { ModuleSummary } from '@/lib/api';
 import { formatModuleMetaDuration } from '@/lib/formatDuration';
 import { getModuleThumbnailUrl } from '@/lib/moduleThumbnail';
@@ -153,31 +153,10 @@ export default function Nurse360Page() {
   }, [modulesTotalPages]);
 
   useEffect(() => {
-    let cancelled = false;
-    const copy = getAcademyCopy(lang);
-    void (async () => {
-      try {
-        const res = await listModules();
-        if (!cancelled) {
-          setModules(res.data);
-          setLoadError(null);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          if (isAuthError(err)) {
-            clearStoredStudentProfile();
-            navigate('/sign-in', { replace: true });
-            return;
-          }
-          setModules([]);
-          setLoadError(copy.portal.dashboardLoadError);
-        }
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [lang, navigate]);
+    // Nurse 360 videos are temporarily hidden; show the empty state instead of fetching modules.
+    setModules([]);
+    setLoadError(null);
+  }, [lang]);
 
   function closeModal() {
     modalReqRef.current += 1;

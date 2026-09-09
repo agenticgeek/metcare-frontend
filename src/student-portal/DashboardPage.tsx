@@ -1,3 +1,4 @@
+import type Hls from 'hls.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getModulePlaybackToken, isAuthError, listModules, logout } from '@/lib/api';
@@ -7,9 +8,91 @@ import { getModuleThumbnailUrl } from '@/lib/moduleThumbnail';
 import { streamPlaybackIframeSrc } from '@/lib/streamEmbed';
 import { clearStoredStudentProfile, firstNameFromFull, getStoredDisplayName } from '@/lib/studentDisplay';
 import { getAcademyCopy } from '@/academy-platform/academyCopy';
+import { LANDING_FREE_HLS_ITEMS } from '@/academy-platform/landingTestimonialVideos';
+import type { Lang } from '@/langContext';
 import { useLang } from '@/useLang';
 import { StudentAuthNav } from './StudentAuthNav';
 import '@/academy-platform/academy.css';
+
+/** A regular API module, or one of the static "free preview" videos appended to Full Body. */
+type GridModule = ModuleSummary & { manifestUrl?: string };
+
+/** Sorts after every real API module regardless of its order_index. */
+const FREE_FULL_BODY_ORDER_BASE = 100000;
+
+function minutesLabelToSeconds(label: string): number {
+  const n = parseInt(label, 10);
+  return Number.isFinite(n) ? n * 60 : 0;
+}
+
+/** The "Free videos" clips (see AcademyLandingPage) also surfaced as Full Body tiles. */
+function buildFreeFullBodyVideos(lang: Lang): GridModule[] {
+  const copy = getAcademyCopy(lang);
+  return copy.freeVideos.modules
+    .map((video, i) => {
+      const stream = LANDING_FREE_HLS_ITEMS[i];
+      if (!stream) return null;
+      const m: GridModule = {
+        id: `free-video-${i}`,
+        order_index: FREE_FULL_BODY_ORDER_BASE + i,
+        title: video.title,
+        description: video.description,
+        duration_seconds: minutesLabelToSeconds(video.duration),
+        poster_url: stream.posterUrl,
+        manifestUrl: stream.manifestUrl,
+      };
+      return m;
+    })
+    .filter((m): m is GridModule => m !== null);
+}
+
+/** Plays a Cloudflare Stream HLS manifest directly (no signed token needed) — mirrors AcademyLandingPage's player. */
+function FullBodyHlsVideo({ manifestUrl }: { manifestUrl: string }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const hlsRef = useRef<Hls | null>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      video.src = manifestUrl;
+      void video.play().catch(() => {});
+      return () => {
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+      };
+    }
+
+    let cancelled = false;
+    void import('hls.js').then(({ default: HlsCtor }) => {
+      if (cancelled || !videoRef.current) return;
+      if (!HlsCtor.isSupported()) return;
+      const hls = new HlsCtor({ enableWorker: true });
+      hlsRef.current = hls;
+      hls.loadSource(manifestUrl);
+      hls.attachMedia(video);
+      hls.on(HlsCtor.Events.MANIFEST_PARSED, () => {
+        void video.play().catch(() => {});
+      });
+    });
+
+    return () => {
+      cancelled = true;
+      hlsRef.current?.destroy();
+      hlsRef.current = null;
+      const v = videoRef.current;
+      if (v) {
+        v.pause();
+        v.removeAttribute('src');
+        v.load();
+      }
+    };
+  }, [manifestUrl]);
+
+  return <video ref={videoRef} className="academy-testimonial-modal-native" controls autoPlay playsInline />;
+}
 
 function PlayGlyph() {
   return (
@@ -69,10 +152,12 @@ function DashboardModuleTile({
   module: m,
   onOpen,
   watchLabel,
+  freeBadgeLabel,
 }: {
-  module: ModuleSummary;
-  onOpen: (m: ModuleSummary) => void;
+  module: GridModule;
+  onOpen: (m: GridModule) => void;
   watchLabel: string;
+  freeBadgeLabel: string;
 }) {
   const thumb = getModuleThumbnailUrl(m);
   return (
@@ -86,7 +171,7 @@ function DashboardModuleTile({
         <div className="academy-dashboard-video-thumb">
           {thumb ? <DashboardTilePoster src={thumb} /> : null}
           <span className="academy-dashboard-video-meta">
-            #{m.order_index} · {formatModuleMetaDuration(m.duration_seconds)}
+            {m.manifestUrl ? freeBadgeLabel : `#${m.order_index}`} · {formatModuleMetaDuration(m.duration_seconds)}
           </span>
           <span className="academy-dashboard-video-play">
             <span className="academy-dashboard-video-play-inner">
@@ -106,11 +191,11 @@ export default function DashboardPage() {
   const { lang } = useLang();
   const t = getAcademyCopy(lang);
   const navigate = useNavigate();
-  const [modules, setModules] = useState<ModuleSummary[] | undefined>(undefined);
+  const [modules, setModules] = useState<GridModule[] | undefined>(undefined);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [moduleType, setModuleType] = useState<'full-body' | 'nurse-360'>('full-body');
 
-  const [modalModule, setModalModule] = useState<ModuleSummary | null>(null);
+  const [modalModule, setModalModule] = useState<GridModule | null>(null);
   const [modalToken, setModalToken] = useState<string | null>(null);
   const [modalLoading, setModalLoading] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
@@ -125,11 +210,14 @@ export default function DashboardPage() {
   const welcome = t.portal.dashboardWelcome.replace('{{name}}', firstNameFromFull(displayName));
 
   const sortedModules = useMemo(() => {
-    if (!modules?.length) return [];
-    return [...modules].sort((a, b) =>
+    if (modules === undefined) return [];
+    const merged: GridModule[] =
+      moduleType === 'full-body' ? [...modules, ...buildFreeFullBodyVideos(lang)] : modules;
+    if (!merged.length) return [];
+    return [...merged].sort((a, b) =>
       a.order_index !== b.order_index ? a.order_index - b.order_index : a.id.localeCompare(b.id),
     );
-  }, [modules]);
+  }, [modules, moduleType, lang]);
 
   const modulesTotalPages =
     sortedModules.length === 0 ? 0 : Math.ceil(sortedModules.length / MODULES_PAGE_SIZE);
@@ -189,12 +277,19 @@ export default function DashboardPage() {
     setModalPlaybackStarted(false);
   }
 
-  function openModal(m: ModuleSummary) {
+  function openModal(m: GridModule) {
     const req = ++modalReqRef.current;
     setModalModule(m);
     setModalToken(null);
     setModalError(null);
     setModalPlaybackStarted(false);
+
+    if (m.manifestUrl) {
+      // Free preview video: plays directly from its manifest, no backend playback token needed.
+      setModalLoading(false);
+      return;
+    }
+
     setModalLoading(true);
     void getModulePlaybackToken(m.id)
       .then((res) => {
@@ -333,9 +428,9 @@ export default function DashboardPage() {
                 </button>
               </div>
             </div>
-            {modules && modules.length > 0 ? (
+            {sortedModules.length > 0 ? (
               <span className="academy-dashboard-count" aria-hidden="true">
-                {modules.length}
+                {sortedModules.length}
               </span>
             ) : null}
           </div>
@@ -361,7 +456,7 @@ export default function DashboardPage() {
             </p>
           ) : null}
 
-          {!loadError && modules && modules.length === 0 ? (
+          {!loadError && modules !== undefined && sortedModules.length === 0 ? (
             <p className="academy-dashboard-state">{t.portal.dashboardEmpty}</p>
           ) : null}
 
@@ -377,6 +472,7 @@ export default function DashboardPage() {
                     module={m}
                     onOpen={openModal}
                     watchLabel={t.portal.moduleWatch}
+                    freeBadgeLabel={t.ui.freeBadge}
                   />
                 ))}
               </ul>
@@ -448,10 +544,10 @@ export default function DashboardPage() {
                   {!modalPosterSrc && modalLoading ? (
                     <div className="academy-dashboard-modal-loading" aria-busy="true" aria-live="polite" />
                   ) : null}
-                  {!modalPosterSrc && !modalLoading && modalIframeSrc ? (
+                  {!modalPosterSrc && !modalLoading && (modalIframeSrc || modalModule.manifestUrl) ? (
                     <div className="academy-dashboard-modal-poster-fallback" aria-hidden="true" />
                   ) : null}
-                  {!modalLoading && modalIframeSrc ? (
+                  {!modalLoading && (modalIframeSrc || modalModule.manifestUrl) ? (
                     <button
                       type="button"
                       className="academy-dashboard-modal-play-overlay"
@@ -476,16 +572,22 @@ export default function DashboardPage() {
                   allowFullScreen
                 />
               ) : null}
+
+              {!modalError && modalPlaybackStarted && modalModule.manifestUrl ? (
+                <FullBodyHlsVideo key={modalModule.manifestUrl} manifestUrl={modalModule.manifestUrl} />
+              ) : null}
             </div>
-            <div className="academy-dashboard-modal-foot">
-              <Link
-                to={`/dashboard/module/${encodeURIComponent(modalModule.id)}`}
-                className="academy-dashboard-modal-full-link"
-                onClick={closeModal}
-              >
-                {t.portal.dashboardOpenFullPlayer}
-              </Link>
-            </div>
+            {!modalModule.manifestUrl ? (
+              <div className="academy-dashboard-modal-foot">
+                <Link
+                  to={`/dashboard/module/${encodeURIComponent(modalModule.id)}`}
+                  className="academy-dashboard-modal-full-link"
+                  onClick={closeModal}
+                >
+                  {t.portal.dashboardOpenFullPlayer}
+                </Link>
+              </div>
+            ) : null}
           </div>
         </div>
       ) : null}
