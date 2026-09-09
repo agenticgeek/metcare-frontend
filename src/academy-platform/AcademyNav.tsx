@@ -62,7 +62,6 @@ export function AcademyNav({ t }: { t: AcademyCopy }) {
           >
             {t.nav.training}
           </Link>
-          <Link to="/academy#free">{t.nav.freeVideos}</Link>
           <Link to="/academy#faq">{t.nav.faq}</Link>
           <div className="academy-auth" aria-busy={sessionPending}>
             {sessionPending ? (

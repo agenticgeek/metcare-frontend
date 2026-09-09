@@ -5,7 +5,6 @@ import { Link } from 'react-router-dom';
 import { AcademyNav } from '../AcademyNav';
 import { getAcademyCopy } from '../academyCopy';
 import {
-  LANDING_FREE_HLS_ITEMS,
   LANDING_TESTIMONIAL_YOUTUBE_ITEMS,
   type LandingVideoOpenPayload,
   publicVideoUrl,
@@ -241,58 +240,6 @@ function LandingTestimonialYoutubeCard({
         <span className="academy-mini-play academy-testimonial-play-hint" aria-hidden="true">
           <PlayIcon />
         </span>
-      </div>
-    </motion.article>
-  );
-}
-
-function FreeAccessVideoCard({
-  video,
-  posterSrc,
-  manifestUrl,
-  delayIndex,
-  onOpen,
-}: {
-  video: { title: string; duration: string; description: string };
-  posterSrc: string;
-  manifestUrl: string;
-  delayIndex: number;
-  onOpen: (payload: LandingVideoOpenPayload) => void;
-}) {
-  const { lang } = useLang();
-  const t = getAcademyCopy(lang);
-  const [posterOk, setPosterOk] = useState(true);
-
-  return (
-    <motion.article className="academy-video-card" {...cardReveal(delayIndex * 0.07)}>
-      <button
-        type="button"
-        className="academy-video-card-hit"
-        onClick={() => onOpen({ kind: 'hls', manifestUrl, title: video.title })}
-        aria-label={`${t.portal.moduleWatch}: ${video.title}`}
-      />
-      <div className="academy-video-thumb">
-        <span>{t.ui.freeBadge}</span>
-        {posterOk ? (
-          <img
-            className="academy-video-thumb-video"
-            src={posterSrc}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            onError={() => setPosterOk(false)}
-          />
-        ) : null}
-        <div className="academy-mini-play academy-video-play-hint" aria-hidden="true">
-          <PlayIcon />
-        </div>
-      </div>
-      <div className="academy-video-body">
-        <span>
-          0{delayIndex + 1} / {video.duration}
-        </span>
-        <h3>{video.title}</h3>
-        <p>{video.description}</p>
       </div>
     </motion.article>
   );
@@ -534,84 +481,6 @@ export default function AcademyLandingPage() {
             </motion.div>
           ))}
         </div>
-      </section>
-
-      <section id="free" className="academy-section academy-videos">
-        <motion.div className="academy-section-heading" {...cardReveal(0)}>
-          <div>
-            <div className="academy-section-label">
-              <span>{t.ui.videosSection.num}</span>
-              {t.ui.videosSection.label}
-            </div>
-            <h2>{t.freeVideos.title}</h2>
-          </div>
-          <p>{t.freeVideos.description}</p>
-        </motion.div>
-        <div className="academy-video-grid">
-          {t.freeVideos.modules.map((video, i) => {
-            const stream = LANDING_FREE_HLS_ITEMS[i];
-            if (!stream) {
-              return (
-                <motion.article
-                  key={video.title}
-                  className="academy-video-card academy-video-card--offline"
-                  {...cardReveal(i * 0.07)}
-                >
-                  <div className="academy-video-thumb">
-                    <span>{t.ui.freeBadge}</span>
-                    <div className="academy-mini-play academy-mini-play--muted" aria-hidden="true">
-                      <PlayIcon />
-                    </div>
-                  </div>
-                  <div className="academy-video-body">
-                    <span>
-                      0{i + 1} / {video.duration}
-                    </span>
-                    <h3>{video.title}</h3>
-                    <p>{video.description}</p>
-                    {!authed ? (
-                      <button type="button" className="academy-btn academy-btn-primary" disabled>
-                        {t.freeVideos.cta}
-                      </button>
-                    ) : null}
-                  </div>
-                </motion.article>
-              );
-            }
-            return (
-              <FreeAccessVideoCard
-                key={video.title}
-                video={video}
-                posterSrc={stream.posterUrl}
-                manifestUrl={stream.manifestUrl}
-                delayIndex={i}
-                onOpen={setLandingVideoModal}
-              />
-            );
-          })}
-        </div>
-        <motion.div className="academy-unlock-panel" {...cardReveal(0.12)}>
-          <div className="academy-unlock-copy">
-            <span className="academy-unlock-kicker">{t.ui.unlockKicker}</span>
-            <h3>{t.freeVideos.unlockCta}</h3>
-            <p>{t.freeVideos.unlockDesc}</p>
-            <div className="academy-unlock-proof" aria-label="Included with your account">
-              {t.ui.unlockProof.map((label) => (
-                <span key={label}>{label}</span>
-              ))}
-            </div>
-          </div>
-          <div className="academy-unlock-actions">
-            {!authed ? (
-              <Link className="academy-btn academy-btn-light" to="/sign-in">
-                {t.nav.logIn}
-              </Link>
-            ) : null}
-            <Link className="academy-btn academy-btn-ghost-light" to="/academy/formations">
-              {t.freeVideos.seeAll}
-            </Link>
-          </div>
-        </motion.div>
       </section>
 
       <section className="academy-section academy-skills">
