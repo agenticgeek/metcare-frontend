@@ -214,10 +214,11 @@ export const getMe = () =>
 
 export const logout = () => api<Record<string, never>>('/api/auth/logout', { method: 'POST' });
 
-export const activate = (token: string, password: string, confirm_password: string) =>
+export const activate = (token: string, password: string, confirm_password: string, locale?: Lang) =>
   api<StudentProfile>('/api/auth/activate', {
     method: 'POST',
     body: JSON.stringify({ token, password, confirm_password }),
+    locale,
   });
 
 export const forgotPassword = (email: string) =>

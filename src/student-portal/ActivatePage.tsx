@@ -78,7 +78,7 @@ export default function ActivatePage() {
     }
     setPending(true);
     try {
-      const res = await activate(token, password, confirm);
+      const res = await activate(token, password, confirm, lang);
       persistStudentProfileFromAuth(res.data);
       navigate('/dashboard', { replace: true });
     } catch (err) {
