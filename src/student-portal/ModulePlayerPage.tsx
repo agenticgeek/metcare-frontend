@@ -8,6 +8,7 @@ import { getAcademyCopy } from '@/academy-platform/academyCopy';
 import { useLang } from '@/useLang';
 import { clearStoredStudentProfile } from '@/lib/studentDisplay';
 import { StudentAuthNav } from './StudentAuthNav';
+import { useStudentAccess } from './useStudentAccess';
 import '@/academy-platform/academy.css';
 
 function formatDurationLabel(seconds: number): string {
@@ -46,6 +47,14 @@ export default function ModulePlayerPage() {
         ),
     [modules, current],
   );
+  const { access } = useStudentAccess();
+  const currentType = current?.module_type;
+  /** Leave the player if access to this specialisation has just been removed. */
+  useEffect(() => {
+    if (currentType && access && !access.some((type) => type === currentType)) {
+      navigate('/dashboard', { replace: true });
+    }
+  }, [access, currentType, navigate]);
   const dashboardPath = current?.module_type
     ? `/dashboard?type=${encodeURIComponent(current.module_type)}`
     : '/dashboard';
