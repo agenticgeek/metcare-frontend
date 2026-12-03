@@ -1,7 +1,7 @@
 import type Hls from 'hls.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { getMe, getModulePlaybackToken, isAuthError, listModules, logout } from '@/lib/api';
+import { getModulePlaybackToken, isAuthError, listModules, logout } from '@/lib/api';
 import type { ModuleSummary, Specialisation } from '@/lib/api';
 import { formatModuleMetaDuration } from '@/lib/formatDuration';
 import { getModuleThumbnailUrl } from '@/lib/moduleThumbnail';
@@ -12,6 +12,7 @@ import { LANDING_FREE_HLS_ITEMS } from '@/academy-platform/landingTestimonialVid
 import type { Lang } from '@/langContext';
 import { useLang } from '@/useLang';
 import { StudentAuthNav } from './StudentAuthNav';
+import { useStudentAccess } from './useStudentAccess';
 import '@/academy-platform/academy.css';
 
 /** A regular API module, or one of the static "free preview" videos appended to Full Body. */
@@ -191,13 +192,15 @@ export default function DashboardPage() {
   const { lang } = useLang();
   const t = getAcademyCopy(lang);
   const navigate = useNavigate();
-  const [modules, setModules] = useState<GridModule[] | undefined>(undefined);
+  /** Tagged with its specialisation, so a list is never shown under another tab. */
+  const [loaded, setLoaded] = useState<{ type: Specialisation; items: GridModule[] } | undefined>(undefined);
   const [loadError, setLoadError] = useState<string | null>(null);
-  /** Specialisations this student has acquired; undefined while loading. The API enforces them too. */
-  const [access, setAccess] = useState<Specialisation[] | undefined>(undefined);
+  /** Refreshes by itself when an admin changes it. The API enforces it too. */
+  const { access, failed: accessFailed } = useStudentAccess();
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedType = searchParams.get('type');
   const moduleType = access?.find((type) => type === requestedType) ?? access?.[0];
+  const modules = loaded && loaded.type === moduleType ? loaded.items : undefined;
 
   const [modalModule, setModalModule] = useState<GridModule | null>(null);
   const [modalToken, setModalToken] = useState<string | null>(null);
@@ -246,26 +249,6 @@ export default function DashboardPage() {
   }, [modulesTotalPages]);
 
   useEffect(() => {
-    let cancelled = false;
-    getMe()
-      .then((res) => {
-        if (!cancelled) setAccess(res.data.access);
-      })
-      .catch((err: unknown) => {
-        if (cancelled) return;
-        if (isAuthError(err)) {
-          clearStoredStudentProfile();
-          navigate('/sign-in', { replace: true });
-          return;
-        }
-        setLoadError(getAcademyCopy(lang).portal.dashboardLoadError);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [lang, navigate]);
-
-  useEffect(() => {
     if (!moduleType) return;
 
     let cancelled = false;
@@ -274,7 +257,7 @@ export default function DashboardPage() {
       try {
         const res = await listModules(moduleType);
         if (!cancelled) {
-          setModules(res.data);
+          setLoaded({ type: moduleType, items: res.data });
           setLoadError(null);
         }
       } catch (err) {
@@ -284,7 +267,7 @@ export default function DashboardPage() {
             navigate('/sign-in', { replace: true });
             return;
           }
-          setModules([]);
+          setLoaded({ type: moduleType, items: [] });
           setLoadError(copy.portal.dashboardLoadError);
         }
       }
@@ -363,6 +346,12 @@ export default function DashboardPage() {
     }
   }, [modalModule]);
 
+  /** Close the player if access to the video being watched has just been removed. */
+  const modalType = modalModule?.module_type;
+  useEffect(() => {
+    if (modalType && access && !access.some((type) => type === modalType)) closeModal();
+  }, [access, modalType]);
+
   async function handleLogout() {
     try {
       await logout();
@@ -375,7 +364,6 @@ export default function DashboardPage() {
 
   function handleModuleTypeChange(type: Specialisation) {
     if (type === moduleType) return;
-    setModules(undefined);
     setSearchParams({ type }, { replace: true });
   }
 
@@ -428,7 +416,7 @@ export default function DashboardPage() {
             ) : null}
           </div>
 
-          {access?.length !== 0 && modules === undefined && !loadError ? (
+          {access?.length !== 0 && modules === undefined && !loadError && !accessFailed ? (
             <ul
               className="academy-dashboard-grid academy-dashboard-grid--video academy-dashboard-grid--fixed-3 academy-dashboard-grid--skeleton"
               aria-busy="true"
@@ -443,9 +431,9 @@ export default function DashboardPage() {
             </ul>
           ) : null}
 
-          {loadError ? (
+          {loadError || accessFailed ? (
             <p className="academy-dashboard-state academy-dashboard-state--error" role="alert">
-              {loadError}
+              {loadError ?? t.portal.dashboardLoadError}
             </p>
           ) : null}
 
