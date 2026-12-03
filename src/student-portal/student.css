@@ -1,0 +1,400 @@
+/* Student area. Loaded after academy.css and scoped to it, so the public pages are unaffected. */
+
+/* ---------- Sign-in, forgot password, activation, reset ---------- */
+@media (min-width: 1024px) {
+  .academy-auth-main:not(.academy-dashboard-main):not(.academy-module-main) {
+    margin-left: 50%;
+  }
+
+  .academy-auth-main:not(.academy-dashboard-main):not(.academy-module-main)::before {
+    content: '';
+    position: fixed;
+    inset: 94px 50% 0 0; /* below the fixed nav, so it never crops a face */
+    background:
+      linear-gradient(to top, rgba(43, 21, 23, 0.85), rgba(43, 21, 23, 0.1) 55%),
+      var(--cherry) url('/assets/student-auth.webp') 50% 0 / cover no-repeat;
+  }
+}
+
+/* ---------- Dashboard ---------- */
+.academy-auth-main.academy-dashboard-main {
+  max-width: 1320px;
+  padding-top: clamp(116px, 11vw, 128px);
+}
+
+.student-hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(240px, 28vw, 340px);
+  margin-bottom: clamp(24px, 3vw, 36px);
+  padding: clamp(24px, 4vw, 52px);
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--cherry);
+  color: #fff;
+}
+
+.student-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(58%, 720px);
+  background: url('/assets/student-hero.webp') 50% 20% / cover no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%);
+  mask-image: linear-gradient(90deg, transparent, #000 45%);
+}
+
+.student-hero > div {
+  position: relative;
+  max-width: min(560px, 52%);
+}
+
+.student-hero h1 {
+  margin: 0;
+  color: #fff;
+  font-family: var(--display);
+  font-size: clamp(2rem, 4.6vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.student-hero p {
+  margin: 14px 0 0;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: clamp(0.95rem, 1.5vw, 1.1rem);
+  font-weight: 500;
+}
+
+.student-types {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 16px;
+  margin-bottom: clamp(28px, 3.5vw, 44px);
+}
+
+.student-types button {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 132px;
+  padding: 20px 22px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 24px;
+  background: var(--type);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
+}
+
+/* Covers are photo left, text right: keep only the photo, fading into the card colour. */
+.student-types img {
+  position: absolute;
+  inset: 0 0 0 auto;
+  /* The photo is the left 40% of a 1510 x 1080 cover, so this shape shows it and nothing else. */
+  width: auto;
+  height: 100%;
+  aspect-ratio: 0.56;
+  object-fit: cover;
+  object-position: left center;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%);
+  mask-image: linear-gradient(90deg, transparent, #000 40%);
+}
+
+.student-type-text {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  max-width: calc(100% - 70px);
+}
+
+.student-type-name {
+  font-family: var(--display);
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.student-type-count {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* Unselected cards stay in full colour; the selected one gets a ring. */
+.student-types button:hover {
+  transform: translateY(-3px);
+}
+
+
+.student-types button.is-active {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--type), 0 18px 40px rgba(43, 21, 23, 0.18);
+}
+
+.student-types button:focus-visible {
+  outline: 3px solid var(--cherry);
+  outline-offset: 6px;
+}
+
+.student-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 20px;
+  margin-bottom: 20px;
+}
+
+.student-list-head h2 {
+  margin: 0;
+  color: var(--cherry);
+  font-family: var(--display);
+  font-size: clamp(1.4rem, 2.6vw, 2rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.student-list-head span {
+  color: rgba(43, 21, 23, 0.66);
+  font-weight: 500;
+}
+
+/* Covers carry the protocol name and gesture: show them whole, with nothing on top of the text. */
+.academy-dashboard-main .academy-dashboard-video-tile {
+  border-radius: 24px;
+  background: #fff;
+}
+
+.academy-dashboard-main .academy-dashboard-video-thumb,
+.academy-dashboard-main .academy-dashboard-skeleton-video {
+  aspect-ratio: 7 / 5;
+}
+
+.academy-dashboard-main .academy-dashboard-video-play,
+.academy-dashboard-main .academy-dashboard-video-tile:hover .academy-dashboard-video-play {
+  place-items: end;
+  padding: 14px;
+  background: none;
+}
+
+.academy-dashboard-main .academy-dashboard-video-thumb .academy-dashboard-video-play-inner {
+  width: 48px;
+  height: 48px;
+  color: var(--type, var(--silver-deep));
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+  transition: transform 0.25s var(--ease-out), background 0.25s var(--ease), color 0.25s var(--ease);
+}
+
+.academy-dashboard-main .academy-dashboard-video-tile:hover .academy-dashboard-video-play-inner {
+  transform: scale(1.1);
+  background: var(--type, var(--silver-deep));
+  color: #fff;
+}
+
+.academy-dashboard-main .academy-dashboard-video-meta {
+  top: auto;
+  bottom: 14px;
+  left: 14px;
+  background: rgba(0, 0, 0, 0.66);
+  font-family: var(--display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.academy-dashboard-main .academy-dashboard-video-caption {
+  align-items: center;
+  gap: 12px;
+  height: auto;
+  min-height: 4.75rem;
+  padding: 14px 18px;
+}
+
+.student-tile-number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--type, var(--silver-deep));
+  color: #fff;
+  font-family: var(--display);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .student-hero {
+    min-height: 390px;
+  }
+
+  .student-hero::before {
+    inset: 0 0 auto;
+    width: 100%;
+    height: 64%;
+    -webkit-mask-image: linear-gradient(to top, transparent, #000 45%);
+    mask-image: linear-gradient(to top, transparent, #000 45%);
+  }
+
+  .student-hero > div {
+    max-width: none;
+  }
+
+  .student-types {
+    gap: 12px;
+  }
+
+  .student-types button {
+    min-height: 96px;
+    padding: 16px;
+  }
+
+  .student-type-name {
+    font-size: 0.95rem;
+  }
+}
+
+
+/* ---------- Pop-up player ---------- */
+/* Protocol videos are 1510 x 1080. The width is capped by the screen height so the footer is never cut off. */
+.student-modal .academy-dashboard-modal-panel {
+  width: min(1100px, 100%, max(280px, calc((100dvh - 205px) * 1.398)));
+  max-height: none;
+  border: 0;
+  border-radius: 24px;
+}
+
+.student-modal .academy-dashboard-modal-head {
+  align-items: center;
+  padding: 14px 16px 14px 22px;
+  border: 0;
+  background: var(--type, var(--cherry));
+}
+
+.student-modal .academy-dashboard-modal-title {
+  color: #fff;
+}
+
+.student-modal .academy-dashboard-modal-close {
+  border-color: transparent;
+}
+
+.student-modal .academy-dashboard-modal-close:hover {
+  background: #fff;
+}
+
+.student-modal .academy-dashboard-modal-video {
+  aspect-ratio: 1510 / 1080;
+}
+
+.student-modal .academy-dashboard-modal-play-overlay,
+.student-modal .academy-dashboard-modal-play-overlay:hover {
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.student-modal .academy-dashboard-video-play-inner {
+  color: var(--type, var(--silver-deep));
+}
+
+.student-modal .academy-dashboard-modal-foot {
+  padding: 14px 16px;
+  border: 0;
+  background: #fff;
+  text-align: right;
+}
+
+.student-modal .academy-dashboard-modal-full-link {
+  display: inline-block;
+  padding: 12px 22px;
+  border-radius: 999px;
+  background: var(--type, var(--silver-deep));
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.student-modal .academy-dashboard-modal-full-link:hover {
+  background: var(--cherry);
+  color: #fff;
+}
+
+/* ---------- Player ---------- */
+.academy-module-inner .academy-module-video-wrap {
+  width: min(100%, max(280px, calc((100dvh - 290px) * 1.398)));
+  aspect-ratio: 1510 / 1080;
+}
+
+.academy-module-inner .academy-module-sidebar-list a.is-current {
+  background: color-mix(in srgb, var(--type, var(--silver)) 12%, #fff);
+}
+
+.academy-module-inner .academy-module-nav-btns .academy-btn {
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+}
+
+.academy-module-inner .academy-module-nav-btns .academy-btn-primary {
+  color: #fff;
+  box-shadow: 0 12px 28px rgba(43, 21, 23, 0.16);
+}
+
+.academy-module-inner .academy-module-nav-btns .academy-btn-primary:hover {
+  border-color: var(--cherry);
+  background: var(--cherry);
+}
+
+.academy-module-inner .academy-module-nav-prev.academy-btn-ghost {
+  border-color: var(--type, var(--silver));
+  color: var(--type, var(--silver-deep));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .student-types button,
+  .academy-dashboard-main .academy-dashboard-video-play-inner {
+    transition: none;
+  }
+
+  .student-types button:hover,
+  .academy-dashboard-main .academy-dashboard-video-tile:hover .academy-dashboard-video-play-inner {
+    transform: none;
+  }
+}
+
+.student-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 10px 18px 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--cherry);
+  font-family: var(--display);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.student-back-link:hover {
+  border-color: var(--type, var(--silver));
+  background: var(--type, var(--silver));
+  color: #fff;
+}
+
+.student-back-link:focus-visible {
+  outline: 2px solid var(--type, var(--silver));
+  outline-offset: 3px;
+}

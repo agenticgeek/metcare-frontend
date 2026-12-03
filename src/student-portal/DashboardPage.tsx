@@ -12,8 +12,10 @@ import { LANDING_FREE_HLS_ITEMS } from '@/academy-platform/landingTestimonialVid
 import type { Lang } from '@/langContext';
 import { useLang } from '@/useLang';
 import { StudentAuthNav } from './StudentAuthNav';
+import { specialisationStyle } from './specialisationColors';
 import { useStudentAccess } from './useStudentAccess';
 import '@/academy-platform/academy.css';
+import './student.css';
 
 /** A regular API module, or one of the static "free preview" videos appended to Full Body. */
 type GridModule = ModuleSummary & { manifestUrl?: string };
@@ -21,9 +23,10 @@ type GridModule = ModuleSummary & { manifestUrl?: string };
 /** Sorts before every real API module regardless of its order_index. */
 const FREE_FULL_BODY_ORDER_BASE = -1000;
 
-function minutesLabelToSeconds(label: string): number {
-  const n = parseInt(label, 10);
-  return Number.isFinite(n) ? n * 60 : 0;
+/** "2:13" -> 133. Also accepts a whole number of minutes ("15 min"). */
+function durationLabelToSeconds(label: string): number {
+  const [minutes, seconds = 0] = label.split(':').map((part) => parseInt(part, 10));
+  return Number.isFinite(minutes) && Number.isFinite(seconds) ? minutes * 60 + seconds : 0;
 }
 
 /** The "Free videos" clips (see AcademyLandingPage) also surfaced as Full Body tiles. */
@@ -38,7 +41,7 @@ function buildFreeFullBodyVideos(lang: Lang): GridModule[] {
         order_index: FREE_FULL_BODY_ORDER_BASE + i,
         title: video.title,
         description: video.description,
-        duration_seconds: minutesLabelToSeconds(video.duration),
+        duration_seconds: durationLabelToSeconds(video.duration),
         poster_url: stream.posterUrl,
         manifestUrl: stream.manifestUrl,
       };
@@ -147,7 +150,10 @@ function DashboardTilePoster({ src }: { src: string }) {
   );
 }
 
-const MODULES_PAGE_SIZE = 6;
+/** Gesture whose cover represents a specialisation on its card; otherwise the first video's. */
+const CARD_COVER_GESTURE: Partial<Record<Specialisation, number>> = {
+  'full-face': 10,
+};
 
 function DashboardModuleTile({
   module: m,
@@ -172,7 +178,8 @@ function DashboardModuleTile({
         <div className="academy-dashboard-video-thumb">
           {thumb ? <DashboardTilePoster src={thumb} /> : null}
           <span className="academy-dashboard-video-meta">
-            {m.manifestUrl ? freeBadgeLabel : `#${m.order_index}`} · {formatModuleMetaDuration(m.duration_seconds)}
+            {m.manifestUrl ? `${freeBadgeLabel} · ` : ''}
+            {formatModuleMetaDuration(m.duration_seconds)}
           </span>
           <span className="academy-dashboard-video-play">
             <span className="academy-dashboard-video-play-inner">
@@ -181,6 +188,7 @@ function DashboardModuleTile({
           </span>
         </div>
         <div className="academy-dashboard-video-caption">
+          {m.manifestUrl ? null : <span className="student-tile-number">{m.order_index}</span>}
           <h3>{m.title}</h3>
         </div>
       </button>
@@ -201,6 +209,9 @@ export default function DashboardPage() {
   const requestedType = searchParams.get('type');
   const moduleType = access?.find((type) => type === requestedType) ?? access?.[0];
   const modules = loaded && loaded.type === moduleType ? loaded.items : undefined;
+  /** Count and first cover per specialisation, for the cards. Only fetched when there is a choice to make. */
+  const [overview, setOverview] = useState<Partial<Record<Specialisation, { count: number; cover?: string }>>>({});
+  const accessKey = access && access.length > 1 ? access.join() : '';
 
   const [modalModule, setModalModule] = useState<GridModule | null>(null);
   const [modalToken, setModalToken] = useState<string | null>(null);
@@ -211,10 +222,32 @@ export default function DashboardPage() {
 
   const modalReqRef = useRef(0);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
-  const [modulesPage, setModulesPage] = useState(0);
 
   const displayName = getStoredDisplayName();
   const welcome = t.portal.dashboardWelcome.replace('{{name}}', firstNameFromFull(displayName));
+
+  useEffect(() => {
+    if (!accessKey) return;
+    let cancelled = false;
+    listModules()
+      .then(({ data }) => {
+        if (cancelled) return;
+        const next: Partial<Record<Specialisation, { count: number; cover?: string }>> = {};
+        for (const m of [...data].sort((a, b) => a.order_index - b.order_index)) {
+          const type = m.module_type as Specialisation;
+          const entry = (next[type] ??= { count: 0 });
+          entry.count += 1;
+          entry.cover ??= getModuleThumbnailUrl(m);
+          if (m.order_index === CARD_COVER_GESTURE[type]) entry.cover = getModuleThumbnailUrl(m) ?? entry.cover;
+        }
+        setOverview(next);
+      })
+      // The cards still work without counts and covers.
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [accessKey]);
 
   const sortedModules = useMemo(() => {
     if (modules === undefined) return [];
@@ -225,28 +258,6 @@ export default function DashboardPage() {
       a.order_index !== b.order_index ? a.order_index - b.order_index : a.id.localeCompare(b.id),
     );
   }, [modules, moduleType, lang]);
-
-  const modulesTotalPages =
-    sortedModules.length === 0 ? 0 : Math.ceil(sortedModules.length / MODULES_PAGE_SIZE);
-  const clampedModulesPage =
-    modulesTotalPages === 0 ? 0 : Math.min(modulesPage, modulesTotalPages - 1);
-  const pagedModules = useMemo(
-    () =>
-      sortedModules.slice(
-        clampedModulesPage * MODULES_PAGE_SIZE,
-        (clampedModulesPage + 1) * MODULES_PAGE_SIZE,
-      ),
-    [sortedModules, clampedModulesPage],
-  );
-
-  useEffect(() => {
-    setModulesPage(0);
-  }, [modules]);
-
-  useEffect(() => {
-    if (modulesTotalPages === 0) return;
-    setModulesPage((p) => Math.min(p, modulesTotalPages - 1));
-  }, [modulesTotalPages]);
 
   useEffect(() => {
     if (!moduleType) return;
@@ -372,10 +383,6 @@ export default function DashboardPage() {
     ? streamPlaybackIframeSrc(modalToken, { autoplay: modalPlaybackStarted })
     : '';
 
-  const paginationPageLabel = t.portal.dashboardPaginationPage
-    .replace('{{current}}', String(clampedModulesPage + 1))
-    .replace('{{total}}', String(modulesTotalPages));
-
   return (
     <div className="academy-page academy-auth-page">
       <StudentAuthNav
@@ -387,34 +394,59 @@ export default function DashboardPage() {
         }
       />
       <main className="academy-auth-main academy-dashboard-main">
-        <section className="academy-dashboard-section" aria-labelledby="dashboard-welcome">
-          <header className="academy-dashboard-hero">
-            <p className="academy-dashboard-kicker">{t.portal.studentArea}</p>
-            <h1 id="dashboard-welcome" className="academy-dashboard-title">
-              {welcome}
-            </h1>
+        <section
+          className="academy-dashboard-section"
+          aria-labelledby="dashboard-welcome"
+          style={specialisationStyle(moduleType)}
+        >
+          <header className="student-hero">
+            <div>
+              <h1 id="dashboard-welcome">{welcome}</h1>
+              <p>{t.portal.dashboardLead}</p>
+            </div>
           </header>
 
-          <div className="academy-dashboard-modules-head">
-            <div className="academy-dashboard-tabs" role="group" aria-label={t.portal.dashboardModules}>
-              {access?.map((type) => (
+          {access && access.length > 1 ? (
+            <div className="student-types" role="group" aria-label={t.portal.dashboardModules}>
+              {access.map((type) => (
                 <button
                   key={type}
                   type="button"
+                  style={specialisationStyle(type)}
                   className={type === moduleType ? 'is-active' : undefined}
                   aria-pressed={type === moduleType}
                   onClick={() => handleModuleTypeChange(type)}
                 >
-                  {t.portal.specialisations[type]}
+                  {overview[type]?.cover ? (
+                    <img src={overview[type]?.cover} alt="" loading="lazy" decoding="async" />
+                  ) : null}
+                  <span className="student-type-text">
+                    <span className="student-type-name">{t.portal.specialisations[type]}</span>
+                    {overview[type] ? (
+                      <span className="student-type-count">
+                        {t.portal.dashboardVideoCount.replace(
+                          '{{count}}',
+                          String(
+                            (overview[type]?.count ?? 0) +
+                              (type === 'full-body' ? LANDING_FREE_HLS_ITEMS.length : 0),
+                          ),
+                        )}
+                      </span>
+                    ) : null}
+                  </span>
                 </button>
               ))}
             </div>
-            {sortedModules.length > 0 ? (
-              <span className="academy-dashboard-count" aria-hidden="true">
-                {sortedModules.length}
-              </span>
-            ) : null}
-          </div>
+          ) : null}
+
+          {moduleType ? (
+            <div className="student-list-head">
+              <h2 id="modules-heading">{t.portal.specialisations[moduleType]}</h2>
+              {sortedModules.length > 0 ? (
+                <span>{t.portal.dashboardVideoCount.replace('{{count}}', String(sortedModules.length))}</span>
+              ) : null}
+            </div>
+          ) : null}
 
           {access?.length !== 0 && modules === undefined && !loadError && !accessFailed ? (
             <ul
@@ -446,51 +478,29 @@ export default function DashboardPage() {
           ) : null}
 
           {sortedModules.length > 0 ? (
-            <>
-              <ul
-                className="academy-dashboard-grid academy-dashboard-grid--video academy-dashboard-grid--fixed-3"
-                aria-labelledby="modules-heading"
-              >
-                {pagedModules.map((m) => (
-                  <DashboardModuleTile
-                    key={m.id}
-                    module={m}
-                    onOpen={openModal}
-                    watchLabel={t.portal.moduleWatch}
-                    freeBadgeLabel={t.ui.freeBadge}
-                  />
-                ))}
-              </ul>
-              {modulesTotalPages > 1 ? (
-                <nav className="academy-dashboard-pagination" aria-label={t.portal.dashboardPaginationAria}>
-                  <button
-                    type="button"
-                    className="academy-btn academy-btn-ghost"
-                    disabled={clampedModulesPage <= 0}
-                    onClick={() => setModulesPage(Math.max(0, clampedModulesPage - 1))}
-                  >
-                    {t.portal.dashboardPaginationPrev}
-                  </button>
-                  <p className="academy-dashboard-pagination-status">{paginationPageLabel}</p>
-                  <button
-                    type="button"
-                    className="academy-btn academy-btn-ghost"
-                    disabled={clampedModulesPage >= modulesTotalPages - 1}
-                    onClick={() =>
-                      setModulesPage(Math.min(modulesTotalPages - 1, clampedModulesPage + 1))
-                    }
-                  >
-                    {t.portal.dashboardPaginationNext}
-                  </button>
-                </nav>
-              ) : null}
-            </>
+            <ul
+              className="academy-dashboard-grid academy-dashboard-grid--video academy-dashboard-grid--fixed-3"
+              aria-labelledby="modules-heading"
+            >
+              {sortedModules.map((m) => (
+                <DashboardModuleTile
+                  key={m.id}
+                  module={m}
+                  onOpen={openModal}
+                  watchLabel={t.portal.moduleWatch}
+                  freeBadgeLabel={t.ui.freeBadge}
+                />
+              ))}
+            </ul>
           ) : null}
         </section>
       </main>
 
       {modalModule ? (
-        <div className="academy-dashboard-modal-root" role="dialog" aria-modal="true" aria-labelledby="dashboard-modal-title">
+        <div
+          className="academy-dashboard-modal-root student-modal"
+          style={specialisationStyle(moduleType)}
+          role="dialog" aria-modal="true" aria-labelledby="dashboard-modal-title">
           <div className="academy-dashboard-modal-backdrop" aria-hidden="true" onClick={closeModal} />
           <div className="academy-dashboard-modal-panel">
             <div className="academy-dashboard-modal-head">
