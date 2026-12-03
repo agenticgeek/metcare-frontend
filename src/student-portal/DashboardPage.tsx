@@ -418,7 +418,13 @@ export default function DashboardPage() {
                   onClick={() => handleModuleTypeChange(type)}
                 >
                   {overview[type]?.cover ? (
-                    <img src={overview[type]?.cover} alt="" loading="lazy" decoding="async" />
+                    <img
+                      src={overview[type]?.cover}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      onError={(e) => e.currentTarget.remove()}
+                    />
                   ) : null}
                   <span className="student-type-text">
                     <span className="student-type-name">{t.portal.specialisations[type]}</span>

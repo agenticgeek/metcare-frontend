@@ -1,4 +1,5 @@
 import { clearStoredStudentProfile } from '@/lib/studentDisplay';
+import type { Lang } from '@/langContext';
 /**
  * Student portal → MET Academy API (Express).
  * httpOnly `student_session` cookie — always use credentials: 'include'.
@@ -142,7 +143,7 @@ async function parseJson(res: Response): Promise<Record<string, unknown>> {
  */
 export async function api<T = unknown>(
   path: string,
-  options: RequestInit & { locale?: 'fr' | 'en' } = {},
+  options: RequestInit & { locale?: Lang } = {},
 ): Promise<ApiSuccess<T>> {
   const { locale, headers: extraHeaders, ...rest } = options;
   const base = getApiBase();
@@ -200,7 +201,7 @@ export async function api<T = unknown>(
   return body as ApiSuccess<T>;
 }
 
-export const login = (email: string, password: string, locale?: 'fr' | 'en') =>
+export const login = (email: string, password: string, locale?: Lang) =>
   api<StudentProfile>('/api/auth/login', {
     method: 'POST',
     body: JSON.stringify({ email, password }),

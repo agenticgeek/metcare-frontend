@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useAcademyNavSession } from '@/academy-platform/useAcademyNavSession';
 import { firstNameFromFull } from '@/lib/studentDisplay';
 import { ACADEMY_BRAND_LOGO_SRC } from '@/academy-platform/brandAssets';
+import { LangToggle } from '@/academy-platform/LangToggle';
 import { getAcademyCopy } from '../academy-platform/academyCopy';
 import { useLang } from '../useLang';
 import '../academy-platform/academy.css';
@@ -16,11 +17,10 @@ export function StudentAuthNav({
   active: 'sign-in' | 'none';
   rightSlot?: ReactNode;
 }) {
-  const { lang, setLang } = useLang();
+  const { lang } = useLang();
   const t = getAcademyCopy(lang);
   const { pathname } = useLocation();
   const { authed, displayName, sessionPending } = useAcademyNavSession();
-  const academyLang = lang === 'fr' ? 'fr' : 'en';
 
   const profileLabel = useMemo(() => {
     const raw = displayName.trim();
@@ -41,22 +41,7 @@ export function StudentAuthNav({
           <img className="academy-brand-logo" src={ACADEMY_BRAND_LOGO_SRC} alt="" decoding="async" />
         </Link>
         <div className="academy-auth-screen-nav-right">
-          <div className="academy-lang-toggle" role="group" aria-label="Language">
-            <button
-              type="button"
-              className={academyLang === 'fr' ? 'is-active' : undefined}
-              onClick={() => setLang('fr')}
-            >
-              FR
-            </button>
-            <button
-              type="button"
-              className={academyLang === 'en' ? 'is-active' : undefined}
-              onClick={() => setLang('en')}
-            >
-              EN
-            </button>
-          </div>
+          <LangToggle />
           <div className="academy-auth-screen-links" aria-busy={sessionPending}>
             <Link to="/academy/formations">{t.nav.training}</Link>
             {sessionPending ? (

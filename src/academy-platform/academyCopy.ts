@@ -831,12 +831,341 @@ const FR: AcademyCopy = {
   }
 };
 
-export function academyLangKey(lang: Lang): 'fr' | 'en' {
-  return lang === 'fr' ? 'fr' : 'en';
-}
+/** Spanish, informal "tú" like the other METCARE® tunnels. METCARE® product and gesture names stay as they are. */
+const ES: AcademyCopy = {
+  nav: {
+    training: 'Formaciones',
+    freeVideos: 'Vídeos gratuitos',
+    faq: 'Preguntas frecuentes',
+    logIn: 'Iniciar sesión',
+    brandAria: 'Inicio MET Academy'
+  },
+  hero: {
+    kicker: 'La referencia internacional en formación pre y postoperatoria',
+    pillSuffix: '',
+    title: 'Haz evolucionar tu práctica, a tu ritmo',
+    subtitle: 'Una inmersión en el corazón del recorrido del paciente',
+    description:
+      'Conviértete en experto/a en cuidados postoperatorios con METCARE® y únete a una red de más de 1 300 profesionales certificados que transforman cada día el recorrido de miles de pacientes en cirugía plástica, reparadora y reconstructiva.',
+    ctaPrimary: 'Descubre nuestras clases en línea',
+    ctaSecondary: 'Descargar la guía',
+    stats: [
+      { label: 'expertos certificados', value: '+ 1 300' },
+      { label: 'cirujanos colaboradores', value: '2 500' },
+      { label: 'países miembros', value: '27' }
+    ],
+    stageTopLeft: 'MET Academy',
+    stageTopRight: 'Protocolo 01',
+    stageCopyLine1: 'Descubre el universo METCARE',
+    stageCopyLine2: '+ 1 300 expertos certificados',
+    floatingOneLabel: 'Cuidados',
+    floatingOneStrong: 'Precisión + empatía',
+    floatingTwoLabel: 'Acceso',
+    floatingTwoStrong: '3 meses / 24 h'
+  },
+  ui: {
+    metricsAria: 'Indicadores MET Academy',
+    manifesto: { num: '01', label: 'Nuestra misión' },
+    observation: 'La realidad',
+    humanPortraitLine1: 'Sensibilidad humana',
+    humanPortraitLine2: 'Escuchar antes que la técnica',
+    humanSection: { num: '02', label: 'Una profesión necesaria' },
+    marketSection: { num: '03', label: 'Mercado internacional' },
+    trainingSection: { num: '04', label: 'Espacio de formaciones' },
+    consoleLabel: 'Próximamente',
+    consoleFeatures: ['Módulos en vídeo', 'Recursos', 'Acceso móvil', 'Certificación'],
+    careerSection: { num: '05', label: 'Tu carrera' },
+    videosSection: { num: '06', label: 'Acceso gratuito' },
+    freeBadge: 'Gratis',
+    unlockKicker: 'Módulos gratuitos',
+    unlockProof: ['Seguimiento del progreso', 'Vistas previas gratuitas', 'Itinerario con certificado de seguimiento'],
+    skillsSection: { num: '07', label: 'Competencias' },
+    testimonialsSection: { num: '08', label: 'Testimonios' },
+    testimonialTag: 'MET CARE',
+    journeySection: { num: '09', label: 'Itinerario' },
+    faqSection: { num: '10', label: 'Preguntas' },
+    finalKicker: 'MET Academy / referencia internacional',
+    footerCopyright: '© 2026 My Esthetic Travel — MET Academy',
+    footerPrivacy: 'Política de privacidad',
+    footerTerms: 'Condiciones generales',
+    footerLegal: 'Aviso legal'
+  },
+  mission: {
+    title: 'Cada año acompañamos más de 8 000 transformaciones.',
+    description:
+      'Nuestra misión es sencilla: formar a las próximas generaciones de expertos en pre y postoperatorio, capaces de acompañar, proteger y transformar el recorrido de los pacientes en cirugía estética.',
+    observation:
+      'La realidad es siempre la misma: faltan profesionales formados, humanos y capaces de proteger cada etapa del recorrido quirúrgico.',
+    training:
+      'MET Academy forma a expertos en pre y postoperatorio mediante programas profesionales reconocidos, accesibles en línea y a tu ritmo.'
+  },
+  philosophy: {
+    title: 'Esta profesión existe por necesidad, no por moda.',
+    strikingFact:
+      'En la cirugía estética hay un dato que llama la atención: el 90 % de las personas operadas son mujeres… pero el 90 % de los cirujanos son hombres que nunca han sido operados.',
+    insight:
+      'Entre ambos falta un espacio de escucha, de comprensión, de emoción y de sensibilidad humana.',
+    capabilitiesTitle: 'Formamos profesionales capaces de:',
+    capabilities: [
+      'Tranquilizar',
+      'Acompañar',
+      'Comprender los miedos y las vulnerabilidades',
+      'Explicar las transformaciones',
+      'Intervenir sobre el cuerpo con precisión y empatía'
+    ],
+    quote: 'Esta profesión no es solo estética. Es profundamente humana.'
+  },
+  market: {
+    title: 'Un mercado internacional en pleno crecimiento',
+    subtitle:
+      'Todos estos pacientes necesitan expertos competentes, formados en cuidados pre y postoperatorios',
+    stats: [
+      { label: 'Intervenciones diarias en Francia', value: '+1 300' },
+      { label: 'Intervenciones al año', value: '500K+' },
+      { label: 'Mercado en 2025 (×3 en 10 años)', value: '17 000 M€' }
+    ]
+  },
+  masterclasses: {
+    title: 'Descubre nuestras Masterclass',
+    description:
+      'Formaciones en línea diseñadas para transmitirte una experiencia profunda y única en cuidados pre y postoperatorios, accesibles desde cualquier lugar y a tu ritmo.',
+    programTitle: 'Una formación 100 % en línea, flexible e interactiva',
+    access: '3 meses de acceso las 24 horas',
+    accessDetail: 'Acceso ilimitado a los módulos en vídeo y a los recursos, en ordenador y en móvil.',
+    availability: 'Las formaciones estarán disponibles próximamente.'
+  },
+  career: {
+    title: 'Impulsa tu carrera',
+    subtitle:
+      'Devuelve el sentido a tu práctica, recupera lo humano en el centro de tu profesión y desarróllate en un camino que une cuidado, experiencia y bienestar.',
+    benefits: [
+      {
+        title: 'Una red profesional sólida',
+        description:
+          'Trabaja de la mano de cirujanos plásticos de alto nivel reconocidos internacionalmente.'
+      },
+      {
+        title: 'Pasión recuperada',
+        description:
+          'Recupera la pasión por tu profesión en un entorno cercano y respetuoso con tu bienestar.'
+      },
+      {
+        title: 'Un acompañamiento excepcional',
+        description:
+          'Ofrece un apoyo humano y técnico excepcional durante el recorrido pre y postoperatorio.'
+      },
+      {
+        title: 'Certificado de seguimiento',
+        description: 'Obtén un certificado de seguimiento oficial y una certificación de iniciación.'
+      }
+    ]
+  },
+  freeVideos: {
+    title: 'Vídeos gratuitos',
+    description:
+      'Descubre nuestros módulos de acceso libre. Un adelanto gratuito para familiarizarte con nuestro enfoque pedagógico y con el universo METCARE®.',
+    modules: [
+      {
+        title: 'Introducción a los cuidados postoperatorios',
+        duration: '2:13',
+        description:
+          'Descubre las bases esenciales y las buenas prácticas para acompañar a tus pacientes.'
+      },
+      {
+        title: 'Técnicas de drenaje linfático',
+        duration: '3:03',
+        description:
+          'Aprende los gestos fundamentales del drenaje linfático y sus beneficios tras la cirugía.'
+      },
+      {
+        title: 'Reparación estética: las bases',
+        duration: '3:03',
+        description: 'Introducción a las técnicas de reparación estética y de camuflaje profesional.'
+      }
+    ],
+    cta: 'Ver gratis',
+    unlockCta: 'Inicia sesión para desbloquear tus módulos gratuitos',
+    unlockDesc:
+      'Accede a todas nuestras formaciones, sigue tu progreso y obtén tu certificado de seguimiento MET.',
+    seeAll: 'Ver todas las formaciones'
+  },
+  skills: {
+    title: 'Lo que sabrás hacer',
+    description:
+      'Desarrolla tus competencias con técnicas profesionales reconocidas en el ámbito postoperatorio.',
+    items: [
+      {
+        title: 'Cuidados postoperatorios',
+        description:
+          'Domina los protocolos de cuidado, el manejo de las cicatrices y el acompañamiento personalizado de tus pacientes.'
+      },
+      {
+        title: 'Drenaje linfático',
+        description:
+          'Técnicas avanzadas de drenaje linfático manual para optimizar la recuperación y reducir los edemas.'
+      },
+      {
+        title: 'Reparación estética',
+        description:
+          'Técnicas de camuflaje y reparación estética para devolver la confianza a tus pacientes.'
+      }
+    ]
+  },
+  howItWorks: {
+    title: 'Cómo funciona',
+    subtitle: 'Un recorrido sencillo y estructurado para desarrollar tus competencias en cuidados postoperatorios.',
+    steps: [
+      {
+        title: 'Recibe tu acceso',
+        description:
+          'Tu administrador crea tu cuenta MET Academy. Actívala desde tu correo electrónico y después inicia sesión.'
+      },
+      {
+        title: 'Sigue los módulos',
+        description: 'Aprende a tu ritmo con nuestros módulos en vídeo y sigue tu progreso en tiempo real.'
+      },
+      {
+        title: 'Recibe tu diploma',
+        description:
+          'Obtén tu certificado de seguimiento MET al terminar tu formación para poner en valor tu experiencia.'
+      }
+    ]
+  },
+  testimonials: {
+    title: 'Ellas comparten su experiencia',
+    subtitle: 'Descubre las opiniones de nuestras profesionales formadas y su experiencia con MET Academy.'
+  },
+  faq: {
+    title: 'Preguntas frecuentes',
+    subtitle: 'Todo lo que necesitas saber sobre nuestras formaciones',
+    questions: [
+      {
+        q: '¿Cómo accedo a las formaciones?',
+        a: 'Tu administrador activa tu acceso. Inicia sesión y entra en el espacio de formaciones en cuanto se abran los módulos.'
+      },
+      {
+        q: '¿Hay requisitos previos?',
+        a: 'Los itinerarios están dirigidos a profesionales de la salud y del cuidado vinculados al pre y postoperatorio.'
+      },
+      {
+        q: '¿Cuánto dura una formación?',
+        a: 'Un acceso flexible durante varios meses, con un progreso que tú misma/o diriges a tu ritmo.'
+      },
+      {
+        q: '¿Cómo se realiza el pago?',
+        a: 'Se ofrecerán medios de pago seguros cuando se abran las inscripciones.'
+      },
+      {
+        q: '¿Está reconocido el certificado de seguimiento?',
+        a: 'Recibes un certificado de seguimiento MET; su reconocimiento depende del marco normativo de tu país.'
+      }
+    ]
+  },
+  finalCta: {
+    eyebrow: 'Disponible de inmediato',
+    title: '¡Conviértete en una referencia imprescindible en tu región!',
+    subtitle:
+      'Aprovecha la oportunidad de destacar con My Esthetic Travel®. En un mercado en pleno crecimiento en el que la demanda supera a la oferta, nuestra experiencia te abre las puertas a un futuro profesional prometedor.',
+    ctaPrimary: 'Descubre nuestras clases en línea',
+    ctaSecondary: 'Pedir cita'
+  },
+  formationsPage: {
+    title: 'Formaciones MET Academy',
+    lead1: 'Selección de formaciones profesionales postoperatorias y reparadoras.',
+    lead2: 'Acceso en línea, a tu ritmo. Formación exclusiva MET Academy.',
+    cardTitle: 'Las formaciones llegarán próximamente.',
+    cardBody: 'Cuando tu administrador haya activado tu acceso, inicia sesión para entrar en el espacio del alumno.',
+    cardCta: 'Iniciar sesión',
+    howTitle: '¿Cómo funciona?',
+    howSteps: [
+      {
+        title: 'Recibe tu acceso',
+        body: 'Tu organización crea tu cuenta; utiliza el correo de activación que recibas.'
+      },
+      {
+        title: 'Elige una formación',
+        body: 'Módulos en vídeo guiados y cuestionarios de validación.'
+      },
+      {
+        title: 'Obtén tu certificado de seguimiento MET',
+        body: 'Pon en valor tus competencias ante tus pacientes.'
+      }
+    ],
+    howCtaPrimary: 'Iniciar sesión',
+    howLearnMore: 'Saber más',
+    leadMagnetTitle: '¿Todavía dudas?',
+    leadMagnetBody: 'Descubre el método MET en un abrir y cerrar de ojos con nuestra guía gratuita.',
+    leadMagnetCta: 'Descargar la guía gratuita'
+  },
+  auth: {
+    loginKicker: 'Acceso seguro',
+    loginTitle: 'Iniciar sesión',
+    loginLead: 'Accede a tu cuenta MET Academy.',
+    email: 'Correo electrónico',
+    password: 'Contraseña',
+    forgotPassword: '¿Has olvidado tu contraseña?',
+    submitLogin: 'Iniciar sesión'
+  },
+  portal: {
+    loading: 'Cargando…',
+    submitting: 'Espera un momento…',
+    backToSite: 'Volver a MET Academy',
+    showPassword: 'Mostrar',
+    hidePassword: 'Ocultar',
+    forgotPasswordTitle: 'Contraseña olvidada',
+    forgotPasswordLead:
+      'Indica tu correo electrónico. Si existe una cuenta, recibirás un enlace para restablecer tu contraseña.',
+    forgotSubmit: 'Enviar el enlace',
+    forgotSuccess:
+      'Si existe una cuenta con este correo, recibirás en breve un enlace para restablecer tu contraseña.',
+    forgotBackSignIn: 'Volver al inicio de sesión',
+    resetPasswordTitle: 'Nueva contraseña',
+    resetPasswordSubmit: 'Restablecer mi contraseña',
+    activateTitle: 'Activa tu cuenta',
+    activateSubmit: 'Activar mi cuenta',
+    confirmPassword: 'Confirmar la contraseña',
+    newPassword: 'Nueva contraseña',
+    tokenMissing: 'Este enlace no es válido o está incompleto.',
+    tokenInvalid: 'Este enlace no es válido.',
+    tokenUsed: 'Este enlace ya se ha utilizado. Inicia sesión directamente.',
+    tokenExpired: 'Este enlace ha caducado: ponte en contacto con tu administrador.',
+    passwordsMismatch: 'Las contraseñas no coinciden.',
+    passwordTooShort: 'Tu contraseña debe tener al menos 8 caracteres.',
+    pleaseFillAll: 'Rellena todos los campos.',
+    dashboardWelcome: 'Hola, {{name}}',
+    dashboardModules: 'Módulos',
+    dashboardEmpty: 'Los módulos estarán disponibles próximamente.',
+    dashboardLead: 'Repasa tus protocolos METCARE® a tu ritmo.',
+    dashboardVideoCount: '{{count}} vídeos',
+    dashboardNoAccess: 'Todavía no hay ninguna formación asociada a tu cuenta. Ponte en contacto con el equipo METCARE®.',
+    specialisations: {
+      'full-body': 'Full Body',
+      'full-face': 'Full Face',
+      'scar-recovery': 'Scar Recovery™ – Masaje de cicatrices',
+      'lymphatic-preop': 'Drenaje linfático y acompañamiento preoperatorio',
+    },
+    dashboardLogout: 'Cerrar sesión',
+    dashboardLoadError: 'No se han podido cargar los módulos. Vuelve a iniciar sesión.',
+    moduleWatch: 'Ver',
+    modulePrev: 'Módulo anterior',
+    moduleBackToModules: 'Volver a los módulos',
+    moduleNext: 'Módulo siguiente',
+    moduleOpenError: 'Este módulo no está disponible.',
+    moduleList: 'Todos los módulos',
+    moduleSidebarTitle: 'Módulos',
+    studentArea: 'Espacio del alumno',
+    signInGeneric: 'No se ha podido iniciar sesión. Inténtalo de nuevo.',
+    durationLabel: 'Duración',
+    dashboardModalClose: 'Cerrar',
+    dashboardOpenFullPlayer: 'Abrir el reproductor completo',
+    dashboardTopVideos: 'Para empezar',
+  }
+};
+
+const COPY: Record<Lang, AcademyCopy> = { fr: FR, en: EN, es: ES };
 
 export function getAcademyCopy(lang: Lang): AcademyCopy {
-  return academyLangKey(lang) === 'fr' ? FR : EN;
+  return COPY[lang] ?? FR;
 }
 
 /** @deprecated Use getAcademyCopy(lang) for localized copy */
