@@ -209,9 +209,9 @@ export default function DashboardPage() {
   const requestedType = searchParams.get('type');
   const moduleType = access?.find((type) => type === requestedType) ?? access?.[0];
   const modules = loaded && loaded.type === moduleType ? loaded.items : undefined;
-  /** Count and first cover per specialisation, for the cards. Only fetched when there is a choice to make. */
+  /** Count and cover per specialisation, for the cards. */
   const [overview, setOverview] = useState<Partial<Record<Specialisation, { count: number; cover?: string }>>>({});
-  const accessKey = access && access.length > 1 ? access.join() : '';
+  const accessKey = access?.length ? access.join() : '';
 
   const [modalModule, setModalModule] = useState<GridModule | null>(null);
   const [modalToken, setModalToken] = useState<string | null>(null);
@@ -406,7 +406,7 @@ export default function DashboardPage() {
             </div>
           </header>
 
-          {access && access.length > 1 ? (
+          {access?.length ? (
             <div className="student-types" role="group" aria-label={t.portal.dashboardModules}>
               {access.map((type) => (
                 <button

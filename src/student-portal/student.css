@@ -92,6 +92,11 @@
   transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
 }
 
+/* A lone card keeps a card's size instead of stretching across the page. */
+.student-types button:only-child {
+  max-width: 440px;
+}
+
 /* Covers are photo left, text right: keep only the photo, fading into the card colour. */
 .student-types img {
   position: absolute;
