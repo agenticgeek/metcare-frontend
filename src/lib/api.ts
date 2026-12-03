@@ -26,6 +26,9 @@ export type AuthTokenStatus = 'valid' | 'invalid' | 'used' | 'expired';
 
 export type TokenCheckType = 'activation' | 'reset';
 
+/** Values come from the backend (`src/utils/access.js`). */
+export type Specialisation = 'full-body' | 'full-face' | 'scar-recovery' | 'lymphatic-preop';
+
 export type StudentProfile = {
   id: string;
   full_name: string;
@@ -203,6 +206,10 @@ export const login = (email: string, password: string, locale?: 'fr' | 'en') =>
     body: JSON.stringify({ email, password }),
     locale,
   });
+
+/** Current student and the specialisations they have acquired (WEEK is already expanded). */
+export const getMe = () =>
+  api<StudentProfile & { access: Specialisation[] }>('/api/auth/me', { method: 'GET', cache: 'no-store' });
 
 export const logout = () => api<Record<string, never>>('/api/auth/logout', { method: 'POST' });
 

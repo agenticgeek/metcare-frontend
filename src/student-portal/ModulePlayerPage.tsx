@@ -35,15 +35,20 @@ export default function ModulePlayerPage() {
     }
   }, [id]);
 
+  const current = useMemo(() => modules.find((m) => m.id === currentId), [modules, currentId]);
+  /** Numbering restarts in each specialisation, so the sidebar and prev/next stay within one. */
   const sorted = useMemo(
     () =>
-      [...modules].sort((a, b) =>
-        a.order_index !== b.order_index ? a.order_index - b.order_index : a.id.localeCompare(b.id),
-      ),
-    [modules],
+      modules
+        .filter((m) => m.module_type === current?.module_type)
+        .sort((a, b) =>
+          a.order_index !== b.order_index ? a.order_index - b.order_index : a.id.localeCompare(b.id),
+        ),
+    [modules, current],
   );
-
-  const current = useMemo(() => sorted.find((m) => m.id === currentId), [sorted, currentId]);
+  const dashboardPath = current?.module_type
+    ? `/dashboard?type=${encodeURIComponent(current.module_type)}`
+    : '/dashboard';
   const idx = useMemo(() => sorted.findIndex((m) => m.id === currentId), [sorted, currentId]);
   const prevModule = idx > 0 ? sorted[idx - 1] : null;
   const nextModule = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null;
@@ -168,7 +173,7 @@ export default function ModulePlayerPage() {
                     to={
                       prevModule
                         ? `/dashboard/module/${encodeURIComponent(prevModule.id)}`
-                        : '/dashboard'
+                        : dashboardPath
                     }
                   >
                     {prevModule ? t.portal.modulePrev : t.portal.moduleBackToModules}

@@ -4662,3 +4662,39 @@ a.academy-dashboard-video-tile.academy-formations-starter-tile {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Student dashboard: one pill per acquired specialisation */
+.academy-dashboard-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.academy-dashboard-tabs button {
+  padding: 11px 20px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--cherry);
+  cursor: pointer;
+  font-family: var(--display);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: left;
+  transition: background 0.25s var(--ease), border-color 0.25s var(--ease), color 0.25s var(--ease);
+}
+
+.academy-dashboard-tabs button:hover {
+  border-color: var(--silver);
+}
+
+.academy-dashboard-tabs button.is-active {
+  border-color: var(--silver);
+  background: var(--silver);
+  color: #fff;
+}
+
+.academy-dashboard-tabs button:focus-visible {
+  outline: 2px solid var(--silver-deep);
+  outline-offset: 2px;
+}

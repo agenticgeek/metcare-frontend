@@ -1,3 +1,4 @@
+import type { Specialisation } from '@/lib/api';
 import type { Lang } from '../langContext';
 
 export type AcademyCopy = {
@@ -171,6 +172,8 @@ export type AcademyCopy = {
     dashboardWelcome: string;
     dashboardModules: string;
     dashboardEmpty: string;
+    dashboardNoAccess: string;
+    specialisations: Record<Specialisation, string>;
     dashboardLogout: string;
     dashboardLoadError: string;
     moduleWatch: string;
@@ -473,6 +476,13 @@ const EN: AcademyCopy = {
     dashboardWelcome: 'Welcome, {{name}}',
     dashboardModules: 'Modules',
     dashboardEmpty: 'Modules will be available soon.',
+    dashboardNoAccess: 'No training is linked to your account yet. Please contact the METCARE® team.',
+    specialisations: {
+      'full-body': 'Full Body',
+      'full-face': 'Full Face',
+      'scar-recovery': 'Scar Recovery™',
+      'lymphatic-preop': 'Lymphatic drainage & preoperative support',
+    },
     dashboardLogout: 'Log out',
     dashboardLoadError: 'Unable to load modules. Try signing in again.',
     moduleWatch: 'Watch',
@@ -798,6 +808,13 @@ const FR: AcademyCopy = {
     dashboardWelcome: 'Bienvenue, {{name}}',
     dashboardModules: 'Modules',
     dashboardEmpty: 'Les modules seront disponibles prochainement.',
+    dashboardNoAccess: 'Aucune formation n’est encore associée à votre compte. Contactez l’équipe METCARE®.',
+    specialisations: {
+      'full-body': 'Full Body',
+      'full-face': 'Full Face',
+      'scar-recovery': 'Scar Recovery™ – Massage cicatriciel',
+      'lymphatic-preop': 'Drainage lymphatique et accompagnement préopératoire',
+    },
     dashboardLogout: 'Déconnexion',
     dashboardLoadError: 'Impossible de charger les modules. Reconnectez-vous.',
     moduleWatch: 'Regarder',
