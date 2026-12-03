@@ -8,14 +8,10 @@ import {
 import { ApiRequestError, isAuthError, listModules, login } from '@/lib/api';
 import { getAcademyCopy } from '@/academy-platform/academyCopy';
 import { useLang } from '@/useLang';
-import type { Lang } from '@/langContext';
 import { PasswordRevealButton } from './PasswordRevealButton';
 import { StudentAuthNav } from './StudentAuthNav';
 import '@/academy-platform/academy.css';
 
-function apiLocale(lang: Lang): 'fr' | 'en' {
-  return lang === 'fr' ? 'fr' : 'en';
-}
 
 export default function SignInPage() {
   const { lang } = useLang();
@@ -52,7 +48,7 @@ export default function SignInPage() {
     }
     setPending(true);
     try {
-      const res = await login(email.trim(), password, apiLocale(lang));
+      const res = await login(email.trim(), password, lang);
       persistStudentProfileFromAuth(res.data);
       navigate('/dashboard', { replace: true });
     } catch (err) {

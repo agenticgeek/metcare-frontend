@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AcademyFormationsPage, AcademyLandingPage, MasterclassDetails } from './academy-platform';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -35,6 +35,11 @@ function App() {
     }
   }, []);
   const langValue = useMemo(() => ({ lang, setLang }), [lang, setLang]);
+
+  // Lets the browser and screen readers know which language is on screen.
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   return (
     <LangContext.Provider value={langValue}>
