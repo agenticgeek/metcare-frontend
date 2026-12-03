@@ -1,8 +1,8 @@
 import type Hls from 'hls.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { getModulePlaybackToken, isAuthError, listModules, logout } from '@/lib/api';
-import type { ModuleSummary } from '@/lib/api';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { getMe, getModulePlaybackToken, isAuthError, listModules, logout } from '@/lib/api';
+import type { ModuleSummary, Specialisation } from '@/lib/api';
 import { formatModuleMetaDuration } from '@/lib/formatDuration';
 import { getModuleThumbnailUrl } from '@/lib/moduleThumbnail';
 import { streamPlaybackIframeSrc } from '@/lib/streamEmbed';
@@ -193,7 +193,11 @@ export default function DashboardPage() {
   const navigate = useNavigate();
   const [modules, setModules] = useState<GridModule[] | undefined>(undefined);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [moduleType, setModuleType] = useState<'full-body' | 'nurse-360'>('full-body');
+  /** Specialisations this student has acquired; undefined while loading. The API enforces them too. */
+  const [access, setAccess] = useState<Specialisation[] | undefined>(undefined);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedType = searchParams.get('type');
+  const moduleType = access?.find((type) => type === requestedType) ?? access?.[0];
 
   const [modalModule, setModalModule] = useState<GridModule | null>(null);
   const [modalToken, setModalToken] = useState<string | null>(null);
@@ -242,12 +246,27 @@ export default function DashboardPage() {
   }, [modulesTotalPages]);
 
   useEffect(() => {
-    if (moduleType === 'nurse-360') {
-      // Nurse 360 videos are temporarily hidden; show the empty state instead of fetching modules.
-      setModules([]);
-      setLoadError(null);
-      return;
-    }
+    let cancelled = false;
+    getMe()
+      .then((res) => {
+        if (!cancelled) setAccess(res.data.access);
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        if (isAuthError(err)) {
+          clearStoredStudentProfile();
+          navigate('/sign-in', { replace: true });
+          return;
+        }
+        setLoadError(getAcademyCopy(lang).portal.dashboardLoadError);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [lang, navigate]);
+
+  useEffect(() => {
+    if (!moduleType) return;
 
     let cancelled = false;
     const copy = getAcademyCopy(lang);
@@ -354,8 +373,10 @@ export default function DashboardPage() {
     navigate('/sign-in', { replace: true });
   }
 
-  function handleModuleTypeChange(type: 'full-body' | 'nurse-360') {
-    setModuleType(type);
+  function handleModuleTypeChange(type: Specialisation) {
+    if (type === moduleType) return;
+    setModules(undefined);
+    setSearchParams({ type }, { replace: true });
   }
 
   const modalPosterSrc = modalModule ? getModuleThumbnailUrl(modalModule) : undefined;
@@ -387,53 +408,18 @@ export default function DashboardPage() {
           </header>
 
           <div className="academy-dashboard-modules-head">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
-              <div
-                style={{
-                  display: 'inline-flex',
-                  borderRadius: '6px',
-                  border: '1px solid #ddd',
-                  backgroundColor: '#f5f5f5',
-                  padding: '4px',
-                }}
-              >
+            <div className="academy-dashboard-tabs" role="group" aria-label={t.portal.dashboardModules}>
+              {access?.map((type) => (
                 <button
+                  key={type}
                   type="button"
-                  onClick={() => handleModuleTypeChange('full-body')}
-                  style={{
-                    padding: '10px 16px',
-                    border: 'none',
-                    backgroundColor: moduleType === 'full-body' ? '#fff' : 'transparent',
-                    borderRadius: '4px',
-                    cursor: 'pointer',
-                    fontSize: '14px',
-                    fontWeight: moduleType === 'full-body' ? '600' : '500',
-                    color: moduleType === 'full-body' ? '#000' : '#666',
-                    transition: 'all 0.2s ease',
-                    boxShadow: moduleType === 'full-body' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-                  }}
+                  className={type === moduleType ? 'is-active' : undefined}
+                  aria-pressed={type === moduleType}
+                  onClick={() => handleModuleTypeChange(type)}
                 >
-                  Modules Full Body
+                  {t.portal.specialisations[type]}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => handleModuleTypeChange('nurse-360')}
-                  style={{
-                    padding: '10px 16px',
-                    border: 'none',
-                    backgroundColor: moduleType === 'nurse-360' ? '#fff' : 'transparent',
-                    borderRadius: '4px',
-                    cursor: 'pointer',
-                    fontSize: '14px',
-                    fontWeight: moduleType === 'nurse-360' ? '600' : '500',
-                    color: moduleType === 'nurse-360' ? '#000' : '#666',
-                    transition: 'all 0.2s ease',
-                    boxShadow: moduleType === 'nurse-360' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-                  }}
-                >
-                  Module Nurse 360
-                </button>
-              </div>
+              ))}
             </div>
             {sortedModules.length > 0 ? (
               <span className="academy-dashboard-count" aria-hidden="true">
@@ -442,7 +428,7 @@ export default function DashboardPage() {
             ) : null}
           </div>
 
-          {modules === undefined && !loadError ? (
+          {access?.length !== 0 && modules === undefined && !loadError ? (
             <ul
               className="academy-dashboard-grid academy-dashboard-grid--video academy-dashboard-grid--fixed-3 academy-dashboard-grid--skeleton"
               aria-busy="true"
@@ -461,6 +447,10 @@ export default function DashboardPage() {
             <p className="academy-dashboard-state academy-dashboard-state--error" role="alert">
               {loadError}
             </p>
+          ) : null}
+
+          {access?.length === 0 ? (
+            <p className="academy-dashboard-state">{t.portal.dashboardNoAccess}</p>
           ) : null}
 
           {!loadError && modules !== undefined && sortedModules.length === 0 ? (
