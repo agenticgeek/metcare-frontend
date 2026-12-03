@@ -8,8 +8,10 @@ import { getAcademyCopy } from '@/academy-platform/academyCopy';
 import { useLang } from '@/useLang';
 import { clearStoredStudentProfile } from '@/lib/studentDisplay';
 import { StudentAuthNav } from './StudentAuthNav';
+import { specialisationStyle } from './specialisationColors';
 import { useStudentAccess } from './useStudentAccess';
 import '@/academy-platform/academy.css';
+import './student.css';
 
 function formatDurationLabel(seconds: number): string {
   if (seconds <= 0) return '—';
@@ -141,7 +143,10 @@ export default function ModulePlayerPage() {
           </p>
         ) : null}
         {!loading && !error && current ? (
-          <div className="academy-module-inner">
+          <div className="academy-module-inner" style={specialisationStyle(currentType, true)}>
+            <Link className="student-back-link" to={dashboardPath}>
+              <span aria-hidden="true">←</span> {t.portal.moduleBackToModules}
+            </Link>
             <div className="academy-module-layout">
               <aside className="academy-module-sidebar" aria-label={t.portal.moduleSidebarTitle}>
                 <ol className="academy-module-sidebar-list">
@@ -172,9 +177,11 @@ export default function ModulePlayerPage() {
                 <div className="academy-module-meta">
                   <h1 className="academy-module-title">{current.title}</h1>
                   {current.description ? <p className="academy-module-desc">{current.description}</p> : null}
-                  <p className="academy-module-duration">
-                    {t.portal.durationLabel}: {formatDurationLabel(current.duration_seconds)}
-                  </p>
+                  {current.duration_seconds > 0 ? (
+                    <p className="academy-module-duration">
+                      {t.portal.durationLabel}: {formatDurationLabel(current.duration_seconds)}
+                    </p>
+                  ) : null}
                 </div>
                 <div className="academy-module-nav-btns">
                   <Link

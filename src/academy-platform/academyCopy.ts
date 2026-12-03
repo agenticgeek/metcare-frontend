@@ -173,6 +173,9 @@ export type AcademyCopy = {
     dashboardModules: string;
     dashboardEmpty: string;
     dashboardNoAccess: string;
+    dashboardLead: string;
+    /** `{{count}}` */
+    dashboardVideoCount: string;
     specialisations: Record<Specialisation, string>;
     dashboardLogout: string;
     dashboardLoadError: string;
@@ -189,11 +192,6 @@ export type AcademyCopy = {
     dashboardModalClose: string;
     dashboardOpenFullPlayer: string;
     dashboardTopVideos: string;
-    dashboardPaginationPrev: string;
-    dashboardPaginationNext: string;
-    /** Use {{current}} and {{total}} placeholders. */
-    dashboardPaginationPage: string;
-    dashboardPaginationAria: string;
   };
 };
 
@@ -328,17 +326,17 @@ const EN: AcademyCopy = {
     modules: [
       {
         title: 'Introduction to post-operative care',
-        duration: '15 min',
+        duration: '2:13',
         description: 'Discover the essential basics and best practices for supporting your patients.'
       },
       {
         title: 'Lymphatic drainage techniques',
-        duration: '12 min',
+        duration: '3:03',
         description: 'Learn the fundamental techniques of lymphatic drainage and their post-surgical benefits.'
       },
       {
         title: 'Cosmetic repair: the basics',
-        duration: '18 min',
+        duration: '3:03',
         description: 'Introduction to cosmetic repair techniques and professional camouflage.'
       }
     ],
@@ -476,6 +474,8 @@ const EN: AcademyCopy = {
     dashboardWelcome: 'Welcome, {{name}}',
     dashboardModules: 'Modules',
     dashboardEmpty: 'Modules will be available soon.',
+    dashboardLead: 'Review your METCARE® protocols at your own pace.',
+    dashboardVideoCount: '{{count}} videos',
     dashboardNoAccess: 'No training is linked to your account yet. Please contact the METCARE® team.',
     specialisations: {
       'full-body': 'Full Body',
@@ -498,10 +498,6 @@ const EN: AcademyCopy = {
     dashboardModalClose: 'Close',
     dashboardOpenFullPlayer: 'Open full player',
     dashboardTopVideos: 'Start here — top picks',
-    dashboardPaginationPrev: 'Previous',
-    dashboardPaginationNext: 'Next',
-    dashboardPaginationPage: 'Page {{current}} of {{total}}',
-    dashboardPaginationAria: 'Module list pages'
   }
 };
 
@@ -640,19 +636,19 @@ const FR: AcademyCopy = {
     modules: [
       {
         title: 'Introduction aux soins post‑opératoires',
-        duration: '15 min',
+        duration: '2:13',
         description:
           'Découvrez les bases essentielles et les bonnes pratiques pour accompagner vos patientes.'
       },
       {
         title: 'Techniques de drainage lymphatique',
-        duration: '12 min',
+        duration: '3:03',
         description:
           'Apprenez les gestes fondamentaux du drainage lymphatique et leurs bienfaits post‑chirurgicaux.'
       },
       {
         title: 'Réparation esthétique : les bases',
-        duration: '18 min',
+        duration: '3:03',
         description: 'Introduction aux techniques de réparation esthétique et camouflage professionnel.'
       }
     ],
@@ -808,6 +804,8 @@ const FR: AcademyCopy = {
     dashboardWelcome: 'Bienvenue, {{name}}',
     dashboardModules: 'Modules',
     dashboardEmpty: 'Les modules seront disponibles prochainement.',
+    dashboardLead: 'Révisez vos protocoles METCARE® à votre rythme.',
+    dashboardVideoCount: '{{count}} vidéos',
     dashboardNoAccess: 'Aucune formation n’est encore associée à votre compte. Contactez l’équipe METCARE®.',
     specialisations: {
       'full-body': 'Full Body',
@@ -830,10 +828,6 @@ const FR: AcademyCopy = {
     dashboardModalClose: 'Fermer',
     dashboardOpenFullPlayer: 'Ouvrir le lecteur complet',
     dashboardTopVideos: 'À voir en premier',
-    dashboardPaginationPrev: 'Précédent',
-    dashboardPaginationNext: 'Suivant',
-    dashboardPaginationPage: 'Page {{current}} sur {{total}}',
-    dashboardPaginationAria: 'Pagination des modules'
   }
 };
 

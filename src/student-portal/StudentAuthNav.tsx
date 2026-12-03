@@ -7,6 +7,7 @@ import { ACADEMY_BRAND_LOGO_SRC } from '@/academy-platform/brandAssets';
 import { getAcademyCopy } from '../academy-platform/academyCopy';
 import { useLang } from '../useLang';
 import '../academy-platform/academy.css';
+import './student.css';
 
 export function StudentAuthNav({
   active,
