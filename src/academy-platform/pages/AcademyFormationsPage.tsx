@@ -255,16 +255,6 @@ export default function AcademyFormationsPage() {
             </div>
           ) : null}
         </motion.section>
-
-        <motion.section className="academy-formations-lead-magnet" {...cardReveal(0.06)}>
-          <h2>{p.leadMagnetTitle}</h2>
-          <p>{p.leadMagnetBody}</p>
-          {!authed ? (
-            <Link className="academy-btn academy-btn-primary" to="/academy#free">
-              {p.leadMagnetCta}
-            </Link>
-          ) : null}
-        </motion.section>
       </main>
 
       <footer className="academy-footer academy-formations-footer">
