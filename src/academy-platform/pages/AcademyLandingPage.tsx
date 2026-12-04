@@ -1,7 +1,7 @@
 import type Hls from 'hls.js';
 import { motion } from 'framer-motion';
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { AcademyNav } from '../AcademyNav';
 import { getAcademyCopy } from '../academyCopy';
 import {
@@ -263,6 +263,17 @@ export default function AcademyLandingPage() {
   const { authed } = useAcademyNavSession();
   const duplicatedStats = [...t.hero.stats, ...t.market.stats];
   const [landingVideoModal, setLandingVideoModal] = useState<LandingVideoOpenPayload | null>(null);
+  const { hash, key: locationKey } = useLocation();
+
+  // React Router does not scroll to anchors: do it for links such as /academy#faq.
+  useEffect(() => {
+    const id = decodeURIComponent(hash.slice(1));
+    if (!id) return;
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [hash, locationKey]);
 
   return (
     <div className="academy-page" id="top">
@@ -588,27 +599,15 @@ export default function AcademyLandingPage() {
                 {t.finalCta.ctaPrimary}
                 <Arrow />
               </Link>
-              <button type="button" className="academy-btn academy-btn-ghost-light academy-final-cta-secondary">
-                {t.finalCta.ctaSecondary}
-                <Arrow />
-              </button>
             </div>
           ) : null}
         </motion.div>
 
         <motion.footer className="academy-final-footer" {...cardReveal(0.1)}>
           <div className="academy-final-footer-inner">
-            <div className="academy-brand academy-brand-footer">
-              <span className="academy-brand-mark">M</span>
-              <span>METCARE<sup>®</sup></span>
-            </div>
+            <img className="academy-final-footer-logo" src="/brand/metcare-logo-snow.svg" alt="METCARE®" decoding="async" />
             <div className="academy-final-footer-links">
               <p>{t.ui.footerCopyright}</p>
-              <div className="academy-final-legal">
-                <a href="#">{t.ui.footerPrivacy}</a>
-                <a href="#">{t.ui.footerTerms}</a>
-                <a href="#">{t.ui.footerLegal}</a>
-              </div>
             </div>
           </div>
         </motion.footer>

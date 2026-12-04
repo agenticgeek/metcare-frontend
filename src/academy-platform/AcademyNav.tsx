@@ -39,12 +39,11 @@ export function AcademyNav({ t }: { t: AcademyCopy }) {
         </Link>
         <div className="academy-nav-right">
           <LangToggle />
-          <Link
-            className={formationsActive ? 'is-active' : undefined}
-            to="/academy/formations"
-          >
-            {t.nav.training}
-          </Link>
+          {formationsActive ? (
+            <Link to="/academy">{t.nav.home}</Link>
+          ) : (
+            <Link to="/academy/formations">{t.nav.training}</Link>
+          )}
           <Link to="/academy#faq">{t.nav.faq}</Link>
           <div className="academy-auth" aria-busy={sessionPending}>
             {sessionPending ? (
@@ -68,11 +67,6 @@ export function AcademyNav({ t }: { t: AcademyCopy }) {
                 {t.nav.logIn}
               </Link>
             )}
-            {!authed ? (
-              <Link className="academy-btn academy-btn-primary" to="/academy/formations">
-                {t.nav.training}
-              </Link>
-            ) : null}
           </div>
         </div>
       </div>

@@ -4,6 +4,7 @@ import type { Lang } from '../langContext';
 export type AcademyCopy = {
   nav: {
     training: string;
+    home: string;
     freeVideos: string;
     faq: string;
     logIn: string;
@@ -198,6 +199,7 @@ export type AcademyCopy = {
 const EN: AcademyCopy = {
   nav: {
     training: 'Training',
+    home: 'Home',
     freeVideos: 'Free videos',
     faq: 'FAQ',
     logIn: 'Log in',
@@ -413,8 +415,8 @@ const EN: AcademyCopy = {
     title: 'MET Academy trainings',
     lead1: 'A curated selection of professional post-operative and restorative programmes.',
     lead2: 'Online access, at your own pace. Exclusive MET Academy training.',
-    cardTitle: 'Trainings are coming soon.',
-    cardBody: 'When your administrator has enabled your access, sign in to enter the student area.',
+    cardTitle: 'Four specialisations, one first gesture.',
+    cardBody: 'Full Body, Full Face, Scar Recovery™ and lymphatic drainage: a first look at the gestures you will master. Once your access is active, sign in to follow the full training.',
     cardCta: 'Sign in',
     howTitle: 'How does it work?',
     howSteps: [
@@ -504,6 +506,7 @@ const EN: AcademyCopy = {
 const FR: AcademyCopy = {
   nav: {
     training: 'Formations',
+    home: 'Accueil',
     freeVideos: 'Vidéos gratuites',
     faq: 'FAQ',
     logIn: 'Se connecter',
@@ -742,8 +745,8 @@ const FR: AcademyCopy = {
     title: 'Formations MET Academy',
     lead1: 'Sélection de formations professionnelles post-opératoires et réparatrices.',
     lead2: 'Accès en ligne, à votre rythme. Formation exclusive MET Academy.',
-    cardTitle: 'Les formations arrivent prochainement.',
-    cardBody: 'Lorsque votre administrateur a activé votre accès, connectez-vous pour entrer dans l’espace étudiant.',
+    cardTitle: 'Quatre spécialisations, un premier geste.',
+    cardBody: 'Full Body, Full Face, Scar Recovery™ et drainage lymphatique : un aperçu des gestes que vous allez maîtriser. Une fois votre accès activé, connectez-vous pour suivre la formation complète.',
     cardCta: 'Se connecter',
     howTitle: 'Comment ça marche ?',
     howSteps: [
@@ -835,6 +838,7 @@ const FR: AcademyCopy = {
 const ES: AcademyCopy = {
   nav: {
     training: 'Formaciones',
+    home: 'Inicio',
     freeVideos: 'Vídeos gratuitos',
     faq: 'Preguntas frecuentes',
     logIn: 'Iniciar sesión',
@@ -1073,8 +1077,8 @@ const ES: AcademyCopy = {
     title: 'Formaciones MET Academy',
     lead1: 'Selección de formaciones profesionales postoperatorias y reparadoras.',
     lead2: 'Acceso en línea, a tu ritmo. Formación exclusiva MET Academy.',
-    cardTitle: 'Las formaciones llegarán próximamente.',
-    cardBody: 'Cuando tu administrador haya activado tu acceso, inicia sesión para entrar en el espacio del alumno.',
+    cardTitle: 'Cuatro especialidades, un primer gesto.',
+    cardBody: 'Full Body, Full Face, Scar Recovery™ y drenaje linfático: un primer vistazo a los gestos que vas a dominar. Cuando tu acceso esté activo, inicia sesión para seguir la formación completa.',
     cardCta: 'Iniciar sesión',
     howTitle: '¿Cómo funciona?',
     howSteps: [
