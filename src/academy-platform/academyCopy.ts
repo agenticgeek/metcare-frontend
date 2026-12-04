@@ -415,8 +415,8 @@ const EN: AcademyCopy = {
     title: 'MET Academy trainings',
     lead1: 'A curated selection of professional post-operative and restorative programmes.',
     lead2: 'Online access, at your own pace. Exclusive MET Academy training.',
-    cardTitle: 'Four specialisations, one first gesture.',
-    cardBody: 'Full Body, Full Face, Scar Recovery™ and lymphatic drainage: a first look at the gestures you will master. Once your access is active, sign in to follow the full training.',
+    cardTitle: 'Four specialisations, one academy.',
+    cardBody: 'Full Body, Full Face, Scar Recovery™ and lymphatic drainage: a first look at what you will master. Once your access is active, sign in to follow the full training.',
     cardCta: 'Sign in',
     howTitle: 'How does it work?',
     howSteps: [
@@ -745,8 +745,8 @@ const FR: AcademyCopy = {
     title: 'Formations MET Academy',
     lead1: 'Sélection de formations professionnelles post-opératoires et réparatrices.',
     lead2: 'Accès en ligne, à votre rythme. Formation exclusive MET Academy.',
-    cardTitle: 'Quatre spécialisations, un premier geste.',
-    cardBody: 'Full Body, Full Face, Scar Recovery™ et drainage lymphatique : un aperçu des gestes que vous allez maîtriser. Une fois votre accès activé, connectez-vous pour suivre la formation complète.',
+    cardTitle: 'Quatre spécialisations, une seule académie.',
+    cardBody: 'Full Body, Full Face, Scar Recovery™ et drainage lymphatique : un aperçu de ce que vous allez maîtriser. Une fois votre accès activé, connectez-vous pour suivre la formation complète.',
     cardCta: 'Se connecter',
     howTitle: 'Comment ça marche ?',
     howSteps: [
@@ -1077,8 +1077,8 @@ const ES: AcademyCopy = {
     title: 'Formaciones MET Academy',
     lead1: 'Selección de formaciones profesionales postoperatorias y reparadoras.',
     lead2: 'Acceso en línea, a tu ritmo. Formación exclusiva MET Academy.',
-    cardTitle: 'Cuatro especialidades, un primer gesto.',
-    cardBody: 'Full Body, Full Face, Scar Recovery™ y drenaje linfático: un primer vistazo a los gestos que vas a dominar. Cuando tu acceso esté activo, inicia sesión para seguir la formación completa.',
+    cardTitle: 'Cuatro especialidades, una sola academia.',
+    cardBody: 'Full Body, Full Face, Scar Recovery™ y drenaje linfático: un primer vistazo a lo que vas a dominar. Cuando tu acceso esté activo, inicia sesión para seguir la formación completa.',
     cardCta: 'Iniciar sesión',
     howTitle: '¿Cómo funciona?',
     howSteps: [

@@ -67,7 +67,7 @@ function IconCert() {
   );
 }
 
-/** 34 s montage of Geste 1 from each specialisation, one file per language (public/academy). */
+/** 34 s montage with one shot from each specialisation, one file per language (public/academy). */
 function TeaserVideo({ lang, label }: { lang: string; label: string }) {
   const file = ['fr', 'en', 'es'].includes(lang) ? lang : 'fr';
   return (
