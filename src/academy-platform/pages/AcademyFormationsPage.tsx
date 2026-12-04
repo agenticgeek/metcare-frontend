@@ -9,6 +9,7 @@ import { clearStoredStudentProfile } from '@/lib/studentDisplay';
 import { AcademyNav } from '../AcademyNav';
 import { getAcademyCopy } from '../academyCopy';
 import { useAcademyNavSession } from '../useAcademyNavSession';
+import { useScrollToHash } from '../useScrollToHash';
 import { useLang } from '../../useLang';
 import '../academy.css';
 
@@ -108,6 +109,7 @@ export default function AcademyFormationsPage() {
   const p = t.formationsPage;
   const { authed } = useAcademyNavSession();
   const [starterModules, setStarterModules] = useState<ModuleSummary[] | undefined>(undefined);
+  useScrollToHash();
 
   useEffect(() => {
     if (!authed) {
@@ -149,7 +151,7 @@ export default function AcademyFormationsPage() {
 
         <div className="academy-formations-divider" aria-hidden="true" />
 
-        <motion.section className="academy-formations-teaser-wrap" {...cardReveal(0.08)}>
+        <motion.section id="teaser" className="academy-formations-teaser-wrap" {...cardReveal(0.08)}>
           <TeaserVideo lang={lang} label={p.cardTitle} />
           <div className="academy-formations-card">
             <h2>{p.cardTitle}</h2>

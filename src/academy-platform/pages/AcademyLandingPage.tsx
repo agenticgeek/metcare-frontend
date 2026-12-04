@@ -1,7 +1,7 @@
 import type Hls from 'hls.js';
 import { motion } from 'framer-motion';
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { AcademyNav } from '../AcademyNav';
 import { getAcademyCopy } from '../academyCopy';
 import {
@@ -13,6 +13,7 @@ import {
   youtubePosterUrl,
 } from '../landingTestimonialVideos';
 import { useAcademyNavSession } from '../useAcademyNavSession';
+import { useScrollToHash } from '../useScrollToHash';
 import { useLang } from '../../useLang';
 import '../academy.css';
 
@@ -263,17 +264,7 @@ export default function AcademyLandingPage() {
   const { authed } = useAcademyNavSession();
   const duplicatedStats = [...t.hero.stats, ...t.market.stats];
   const [landingVideoModal, setLandingVideoModal] = useState<LandingVideoOpenPayload | null>(null);
-  const { hash, key: locationKey } = useLocation();
-
-  // React Router does not scroll to anchors: do it for links such as /academy#faq.
-  useEffect(() => {
-    const id = decodeURIComponent(hash.slice(1));
-    if (!id) return;
-    const frame = window.requestAnimationFrame(() => {
-      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [hash, locationKey]);
+  useScrollToHash();
 
   return (
     <div className="academy-page" id="top">
@@ -591,7 +582,7 @@ export default function AcademyLandingPage() {
           <p className="academy-final-lede">{t.finalCta.subtitle}</p>
           {!authed ? (
             <div className="academy-actions academy-actions-center academy-final-actions">
-              <Link className="academy-btn academy-btn-ghost-light academy-final-cta-primary" to="/academy/formations">
+              <Link className="academy-btn academy-btn-ghost-light academy-final-cta-primary" to="/academy/formations#teaser">
                 {t.finalCta.ctaPrimary}
                 <Arrow />
               </Link>
