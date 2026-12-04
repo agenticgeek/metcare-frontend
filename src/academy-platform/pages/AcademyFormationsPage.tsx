@@ -1,11 +1,5 @@
 import { motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { isAuthError, listModules } from '@/lib/api';
-import type { ModuleSummary } from '@/lib/api';
-import { formatModuleMetaDuration } from '@/lib/formatDuration';
-import { getModuleThumbnailUrl } from '@/lib/moduleThumbnail';
-import { clearStoredStudentProfile } from '@/lib/studentDisplay';
 import { AcademyNav } from '../AcademyNav';
 import { getAcademyCopy } from '../academyCopy';
 import { useAcademyNavSession } from '../useAcademyNavSession';
@@ -91,48 +85,12 @@ function TeaserVideo({ lang, label }: { lang: string; label: string }) {
 
 const stepIcons = [IconAccount, IconVideo, IconCert];
 
-function sortModules(a: ModuleSummary, b: ModuleSummary) {
-  return a.order_index !== b.order_index ? a.order_index - b.order_index : a.id.localeCompare(b.id);
-}
-
-function PlayGlyph() {
-  return (
-    <svg className="academy-dashboard-play-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <polygon points="8,5 19,12 8,19" fill="currentColor" />
-    </svg>
-  );
-}
-
 export default function AcademyFormationsPage() {
   const { lang } = useLang();
   const t = getAcademyCopy(lang);
   const p = t.formationsPage;
   const { authed } = useAcademyNavSession();
-  const [starterModules, setStarterModules] = useState<ModuleSummary[] | undefined>(undefined);
   useScrollToHash();
-
-  useEffect(() => {
-    if (!authed) {
-      setStarterModules(undefined);
-      return;
-    }
-    let cancelled = false;
-    void listModules()
-      .then((res) => {
-        if (cancelled) return;
-        const sorted = [...res.data].sort(sortModules);
-        setStarterModules(sorted.slice(0, 3));
-      })
-      .catch((err: unknown) => {
-        if (isAuthError(err)) {
-          clearStoredStudentProfile();
-        }
-        if (!cancelled) setStarterModules([]);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [authed]);
 
   return (
     <div className="academy-page academy-formations-page" id="top">
@@ -163,68 +121,6 @@ export default function AcademyFormationsPage() {
             ) : null}
           </div>
         </motion.section>
-
-        <div className="academy-formations-card-wrap">
-          {authed ? (
-            <motion.section
-              className="academy-formations-card academy-formations-card--starter-modules"
-              {...cardReveal(0.08)}
-            >
-              {starterModules === undefined ? (
-                <ul className="academy-formations-starter-skel" aria-busy="true" aria-label={t.portal.loading}>
-                  {[0, 1, 2].map((i) => (
-                    <li key={i}>
-                      <div className="academy-dashboard-skeleton-video" />
-                    </li>
-                  ))}
-                </ul>
-              ) : (starterModules?.length ?? 0) === 0 ? (
-                <p className="academy-formations-starter-empty">{t.portal.dashboardEmpty}</p>
-              ) : (
-                <ul
-                  className="academy-dashboard-grid academy-dashboard-grid--video academy-dashboard-grid--fixed-3"
-                  aria-label={t.portal.dashboardTopVideos}
-                >
-                  {(starterModules ?? []).map((m) => {
-                    const thumb = getModuleThumbnailUrl(m);
-                    return (
-                      <li key={m.id}>
-                        <Link
-                          className="academy-dashboard-video-tile academy-formations-starter-tile"
-                          to={`/dashboard/module/${encodeURIComponent(m.id)}`}
-                          aria-label={`${t.portal.moduleWatch}: ${m.title}`}
-                        >
-                          <div className="academy-dashboard-video-thumb">
-                            {thumb ? (
-                              <img
-                                className="academy-dashboard-video-poster academy-dashboard-video-poster--loaded"
-                                src={thumb}
-                                alt=""
-                                loading="lazy"
-                                decoding="async"
-                              />
-                            ) : null}
-                            <span className="academy-dashboard-video-meta">
-                              #{m.order_index} · {formatModuleMetaDuration(m.duration_seconds)}
-                            </span>
-                            <span className="academy-dashboard-video-play">
-                              <span className="academy-dashboard-video-play-inner">
-                                <PlayGlyph />
-                              </span>
-                            </span>
-                          </div>
-                          <div className="academy-dashboard-video-caption">
-                            <h3>{m.title}</h3>
-                          </div>
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </motion.section>
-          ) : null}
-        </div>
 
         <motion.section className="academy-formations-how" {...cardReveal(0)}>
           <h2 className="academy-formations-how-title">{p.howTitle}</h2>
