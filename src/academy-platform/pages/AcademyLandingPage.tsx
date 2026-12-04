@@ -318,10 +318,6 @@ export default function AcademyLandingPage() {
                 {t.hero.ctaPrimary}
                 <Arrow />
               </Link>
-              <button type="button" className="academy-btn academy-btn-ghost">
-                {t.hero.ctaSecondary}
-                <Arrow />
-              </button>
             </motion.div>
           ) : null}
         </div>
