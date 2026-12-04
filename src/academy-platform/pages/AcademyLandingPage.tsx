@@ -13,6 +13,7 @@ import {
   youtubePosterUrl,
 } from '../landingTestimonialVideos';
 import { useAcademyNavSession } from '../useAcademyNavSession';
+import { useScrollToHash } from '../useScrollToHash';
 import { useLang } from '../../useLang';
 import '../academy.css';
 
@@ -263,6 +264,7 @@ export default function AcademyLandingPage() {
   const { authed } = useAcademyNavSession();
   const duplicatedStats = [...t.hero.stats, ...t.market.stats];
   const [landingVideoModal, setLandingVideoModal] = useState<LandingVideoOpenPayload | null>(null);
+  useScrollToHash();
 
   return (
     <div className="academy-page" id="top">
@@ -307,10 +309,6 @@ export default function AcademyLandingPage() {
                 {t.hero.ctaPrimary}
                 <Arrow />
               </Link>
-              <button type="button" className="academy-btn academy-btn-ghost">
-                {t.hero.ctaSecondary}
-                <Arrow />
-              </button>
             </motion.div>
           ) : null}
         </div>
@@ -584,31 +582,19 @@ export default function AcademyLandingPage() {
           <p className="academy-final-lede">{t.finalCta.subtitle}</p>
           {!authed ? (
             <div className="academy-actions academy-actions-center academy-final-actions">
-              <Link className="academy-btn academy-btn-ghost-light academy-final-cta-primary" to="/academy/formations">
+              <Link className="academy-btn academy-btn-ghost-light academy-final-cta-primary" to="/academy/formations#teaser">
                 {t.finalCta.ctaPrimary}
                 <Arrow />
               </Link>
-              <button type="button" className="academy-btn academy-btn-ghost-light academy-final-cta-secondary">
-                {t.finalCta.ctaSecondary}
-                <Arrow />
-              </button>
             </div>
           ) : null}
         </motion.div>
 
         <motion.footer className="academy-final-footer" {...cardReveal(0.1)}>
           <div className="academy-final-footer-inner">
-            <div className="academy-brand academy-brand-footer">
-              <span className="academy-brand-mark">M</span>
-              <span>METCARE<sup>®</sup></span>
-            </div>
+            <img className="academy-final-footer-logo" src="/brand/metcare-logo-snow.svg" alt="METCARE®" decoding="async" />
             <div className="academy-final-footer-links">
               <p>{t.ui.footerCopyright}</p>
-              <div className="academy-final-legal">
-                <a href="#">{t.ui.footerPrivacy}</a>
-                <a href="#">{t.ui.footerTerms}</a>
-                <a href="#">{t.ui.footerLegal}</a>
-              </div>
             </div>
           </div>
         </motion.footer>

@@ -9,6 +9,7 @@ import { clearStoredStudentProfile } from '@/lib/studentDisplay';
 import { AcademyNav } from '../AcademyNav';
 import { getAcademyCopy } from '../academyCopy';
 import { useAcademyNavSession } from '../useAcademyNavSession';
+import { useScrollToHash } from '../useScrollToHash';
 import { useLang } from '../../useLang';
 import '../academy.css';
 
@@ -67,15 +68,24 @@ function IconCert() {
   );
 }
 
-function BooksIcon() {
+/** 34 s montage with one shot from each specialisation, one file per language (public/academy). */
+function TeaserVideo({ lang, label }: { lang: string; label: string }) {
+  const file = ['fr', 'en', 'es'].includes(lang) ? lang : 'fr';
   return (
-    <svg className="academy-formations-books" viewBox="0 0 72 56" aria-hidden="true">
-      <rect x="8" y="18" width="18" height="32" rx="3" fill="#6a88a4" opacity="0.9" />
-      <rect x="27" y="12" width="18" height="38" rx="3" fill="var(--cherry)" opacity="0.85" />
-      <rect x="46" y="20" width="18" height="30" rx="3" fill="#decdc1" />
-      <line x1="14" y1="24" x2="20" y2="24" stroke="rgba(255,255,255,0.35)" strokeWidth="1.2" />
-      <line x1="33" y1="18" x2="39" y2="18" stroke="rgba(255,255,255,0.35)" strokeWidth="1.2" />
-    </svg>
+    <div className="academy-formations-teaser">
+      <video
+        key={file}
+        src={`/academy/met-academy-teaser-${file}.mp4`}
+        poster={`/academy/met-academy-teaser-${file}.jpg`}
+        aria-label={label}
+        autoPlay
+        muted
+        loop
+        playsInline
+        controls
+        preload="metadata"
+      />
+    </div>
   );
 }
 
@@ -99,6 +109,7 @@ export default function AcademyFormationsPage() {
   const p = t.formationsPage;
   const { authed } = useAcademyNavSession();
   const [starterModules, setStarterModules] = useState<ModuleSummary[] | undefined>(undefined);
+  useScrollToHash();
 
   useEffect(() => {
     if (!authed) {
@@ -139,6 +150,19 @@ export default function AcademyFormationsPage() {
         </header>
 
         <div className="academy-formations-divider" aria-hidden="true" />
+
+        <motion.section id="teaser" className="academy-formations-teaser-wrap" {...cardReveal(0.08)}>
+          <TeaserVideo lang={lang} label={p.cardTitle} />
+          <div className="academy-formations-card">
+            <h2>{p.cardTitle}</h2>
+            <p>{p.cardBody}</p>
+            {!authed ? (
+              <Link className="academy-btn academy-btn-primary" to="/sign-in">
+                {p.cardCta}
+              </Link>
+            ) : null}
+          </div>
+        </motion.section>
 
         <div className="academy-formations-card-wrap">
           {authed ? (
@@ -199,16 +223,7 @@ export default function AcademyFormationsPage() {
                 </ul>
               )}
             </motion.section>
-          ) : (
-            <motion.section className="academy-formations-card" {...cardReveal(0.08)}>
-              <BooksIcon />
-              <h2>{p.cardTitle}</h2>
-              <p>{p.cardBody}</p>
-              <Link className="academy-btn academy-btn-primary" to="/sign-in">
-                {p.cardCta}
-              </Link>
-            </motion.section>
-          )}
+          ) : null}
         </div>
 
         <motion.section className="academy-formations-how" {...cardReveal(0)}>
@@ -240,16 +255,6 @@ export default function AcademyFormationsPage() {
                 {p.howLearnMore}
               </Link>
             </div>
-          ) : null}
-        </motion.section>
-
-        <motion.section className="academy-formations-lead-magnet" {...cardReveal(0.06)}>
-          <h2>{p.leadMagnetTitle}</h2>
-          <p>{p.leadMagnetBody}</p>
-          {!authed ? (
-            <Link className="academy-btn academy-btn-primary" to="/academy#free">
-              {p.leadMagnetCta}
-            </Link>
           ) : null}
         </motion.section>
       </main>
