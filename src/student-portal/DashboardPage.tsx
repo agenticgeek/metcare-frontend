@@ -17,7 +17,7 @@ import { useStudentAccess } from './useStudentAccess';
 import '@/academy-platform/academy.css';
 import './student.css';
 
-/** A regular API module, or one of the static "free preview" videos appended to Full Body. */
+/** A regular API module, or one of the static "free preview" videos appended to Body Recovery (`full-body`). */
 type GridModule = ModuleSummary & { manifestUrl?: string };
 
 /** Sorts before every real API module regardless of its order_index. */
@@ -29,7 +29,7 @@ function durationLabelToSeconds(label: string): number {
   return Number.isFinite(minutes) && Number.isFinite(seconds) ? minutes * 60 + seconds : 0;
 }
 
-/** The "Free videos" clips (see AcademyLandingPage) also surfaced as Full Body tiles. */
+/** The "Free videos" clips (see AcademyLandingPage) also surfaced as Body Recovery tiles. */
 function buildFreeFullBodyVideos(lang: Lang): GridModule[] {
   const copy = getAcademyCopy(lang);
   return copy.freeVideos.modules
