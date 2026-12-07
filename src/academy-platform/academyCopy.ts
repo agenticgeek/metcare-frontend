@@ -416,7 +416,7 @@ const EN: AcademyCopy = {
     lead1: 'A curated selection of professional post-operative and restorative programmes.',
     lead2: 'Online access, at your own pace. Exclusive MET Academy training.',
     cardTitle: 'Four specialisations, one academy.',
-    cardBody: 'Body Recovery™, Face Recovery™, Scar Recovery™ and Lymphatic Drainage & Pre-operative Support: a first look at what you will master. Once your access is active, sign in to follow the full training.',
+    cardBody: 'Body Recovery™, Face Recovery™, Scar Recovery™ and Drainage Lymphatique & Accompagnement pré-opératoire: a first look at what you will master. Once your access is active, sign in to follow the full training.',
     cardCta: 'Sign in',
     howTitle: 'How does it work?',
     howSteps: [
@@ -483,7 +483,7 @@ const EN: AcademyCopy = {
       'full-body': 'Body Recovery™',
       'full-face': 'Face Recovery™',
       'scar-recovery': 'Scar Recovery™',
-      'lymphatic-preop': 'Lymphatic Drainage & Pre-operative Support',
+      'lymphatic-preop': 'Drainage Lymphatique & Accompagnement pré-opératoire',
     },
     dashboardLogout: 'Log out',
     dashboardLoadError: 'Unable to load modules. Try signing in again.',
@@ -813,7 +813,7 @@ const FR: AcademyCopy = {
     specialisations: {
       'full-body': 'Body Recovery™',
       'full-face': 'Face Recovery™',
-      'scar-recovery': 'Scar Recovery™ – Massage cicatriciel',
+      'scar-recovery': 'Scar Recovery™',
       'lymphatic-preop': 'Drainage Lymphatique & Accompagnement pré-opératoire',
     },
     dashboardLogout: 'Déconnexion',
@@ -1078,7 +1078,7 @@ const ES: AcademyCopy = {
     lead1: 'Selección de formaciones profesionales postoperatorias y reparadoras.',
     lead2: 'Acceso en línea, a tu ritmo. Formación exclusiva MET Academy.',
     cardTitle: 'Cuatro especialidades, una sola academia.',
-    cardBody: 'Body Recovery™, Face Recovery™, Scar Recovery™ y Drenaje Linfático & Acompañamiento Preoperatorio: un primer vistazo a lo que vas a dominar. Cuando tu acceso esté activo, inicia sesión para seguir la formación completa.',
+    cardBody: 'Body Recovery™, Face Recovery™, Scar Recovery™ y Drainage Lymphatique & Accompagnement pré-opératoire: un primer vistazo a lo que vas a dominar. Cuando tu acceso esté activo, inicia sesión para seguir la formación completa.',
     cardCta: 'Iniciar sesión',
     howTitle: '¿Cómo funciona?',
     howSteps: [
@@ -1145,8 +1145,8 @@ const ES: AcademyCopy = {
     specialisations: {
       'full-body': 'Body Recovery™',
       'full-face': 'Face Recovery™',
-      'scar-recovery': 'Scar Recovery™ – Masaje de cicatrices',
-      'lymphatic-preop': 'Drenaje Linfático & Acompañamiento Preoperatorio',
+      'scar-recovery': 'Scar Recovery™',
+      'lymphatic-preop': 'Drainage Lymphatique & Accompagnement pré-opératoire',
     },
     dashboardLogout: 'Cerrar sesión',
     dashboardLoadError: 'No se han podido cargar los módulos. Vuelve a iniciar sesión.',
